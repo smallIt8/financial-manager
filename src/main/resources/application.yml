@@ -5,9 +5,9 @@ spring:
     password: admin
     driver-class-name: org.postgresql.Driver
 
-#  mvc:
-#   view:
-#    prefix: /WEB-INF/jsp/
+  mvc:
+   view:
+    prefix: /WEB-INF/jsp/
 
 
   jpa:
