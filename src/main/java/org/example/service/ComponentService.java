@@ -1,14 +1,11 @@
 package org.example.service;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 public interface ComponentService<D, E, P, ID> {
 
-	void create(D entityDto);
-
-	Map<D, String> createBatch(List<D> entitiesDto);
+	void save(D entityDto);
 
 	Optional<E> findById(ID entityId, ID currentPersonId);
 

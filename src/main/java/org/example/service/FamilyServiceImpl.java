@@ -9,11 +9,14 @@ import org.example.mapper.PersonMapper;
 import org.example.model.Family;
 import org.example.repository.FamilyRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.example.util.ValidationDtoUtil.validateAnnotation;
-import static org.example.util.constant.ErrorMessageConstant.*;
+import static org.example.util.constant.ErrorMessageConstant.ERROR_ACCESS_FAMILY_MESSAGE;
 import static org.example.util.constant.InfoMessageConstant.*;
 
 @Slf4j
@@ -25,18 +28,16 @@ public class FamilyServiceImpl implements FamilyService {
 	private final FamilyMapper familyMapper;
 	private final PersonMapper personMapper;
 
+	@Transactional
 	@Override
-	public void create(FamilyDto familyDto) {
+	public void save(FamilyDto familyDto) {
 		log.debug("Создание новой семейной группы пользователя с ID: '{}'", familyDto.getCreatorDto().getPersonId());
 		var inputFamily = buildFamily(familyDto);
 
 		final var family = familyMapper.mapDtoToModel(inputFamily);
-		log.debug("Создана подготовленная модель создаваемой семейной группы '{}' пользователя: '{}'",
-				 family.getFamilyName(),
-				 family.getCreator().getPersonId());
 
 		try {
-			familyRepository.create(family);
+			familyRepository.save(family);
 			log.info("Семейная группа с ID: '{}' успешно создана для пользователя с ID: '{}'",
 					 family.getFamilyId(),
 					 family.getCreator().getPersonId());
@@ -46,34 +47,12 @@ public class FamilyServiceImpl implements FamilyService {
 		}
 	}
 
-	@Override
-	public Map<FamilyDto, String> createBatch(List<FamilyDto> familiesDto) {
-		log.debug("Добавление пакета семейных групп: количество = '{}'", familiesDto.size());
-		Map<FamilyDto, String> errors = new LinkedHashMap<>();
-		List<Family> familiesSuccess = new ArrayList<>();
-
-		for (var familyDto : familiesDto) {
-			try {
-				var validDto = buildFamily(familyDto);
-				familiesSuccess.add(familyMapper.mapDtoToModel(validDto));
-				log.debug("Семейная группа с ID: '{}' успешно подготовлена для добавления", validDto.getFamilyId());
-			} catch (RuntimeException e) {
-				log.warn("Ошибка при создании семейной группы '{}' в пакете: '{}'", familyDto.getFamilyName(), e.getMessage());
-				errors.put(familyDto, e.getMessage());
-			}
-		}
-		if (!familiesSuccess.isEmpty()) {
-			familyRepository.createBatch(familiesSuccess);
-			log.info("Успешно добавленные семейные группы: '{}'", familiesSuccess.size());
-		}
-		log.info("Пакет семейных групп обработан, успешно: '{}', количество ошибок: '{}'",
-				 familiesSuccess.size(),
-				 errors.size());
-		return errors;
-	}
-
 	private FamilyDto buildFamily(FamilyDto familyDto) {
-		validateAnnotation(familyDto);
+		var violations = validateAnnotation(familyDto);
+
+		if (!violations.isEmpty()) {
+			throw new IllegalArgumentException(violations.toString());
+		}
 
 		return FamilyDto.builder()
 				.familyId(UUID.randomUUID())
@@ -82,12 +61,19 @@ public class FamilyServiceImpl implements FamilyService {
 				.build();
 	}
 
-	//TODO: Будет реализовано в следующем ДЗ
+	//TODO: Будет реализовано позже
 	@Override
 	public boolean addMember(String email, PersonDto ownerPersonDto) {
 		return false;
 	}
 
+	//TODO: Будет реализовано позже
+	@Override
+	public boolean exitFamily(PersonDto currentPersonDto) {
+		return false;
+	}
+
+	@Transactional(readOnly = true)
 	@Override
 	public Optional<Family> findById(UUID familyId, UUID currentPersonId) {
 		log.debug("Получение данных семейной группы по ID: '{}'", familyId);
@@ -111,11 +97,12 @@ public class FamilyServiceImpl implements FamilyService {
 		}
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public List<FamilyDto> findAll(PersonDto currentPersonDto) {
 		log.debug("Получение списка семейных групп в которые вступил пользователь с ID: '{}'", currentPersonDto.getPersonId());
 		try {
-			List<Family> families = familyRepository.findAll(currentPersonDto.getPersonId());
+			List<Family> families = familyRepository.findAllByMembersPersonId(currentPersonDto.getPersonId());
 			if (families.isEmpty()) {
 				log.warn("Пользователь с ID '{}' не состоит в семейных группах", currentPersonDto.getPersonId());
 				throw new IllegalArgumentException(EMPTY_LIST_FAMILY_BY_PERSON_MESSAGE);
@@ -132,11 +119,12 @@ public class FamilyServiceImpl implements FamilyService {
 		}
 	}
 
+	@Transactional(readOnly = true)
 	@Override
-	public List<FamilyDto> findAllOwnerFamily(PersonDto currentPersonDto) {
+	public List<FamilyDto> findAllByCreatorFamily(PersonDto currentPersonDto) {
 		log.debug("Получение списка семейных групп пользователя с ID: '{}'", currentPersonDto.getPersonId());
 		try {
-			List<Family> families = familyRepository.findAllByOwner(currentPersonDto.getPersonId());
+			List<Family> families = familyRepository.findAllByCreatorPersonId(currentPersonDto.getPersonId());
 			if (families.isEmpty()) {
 				log.warn("Список семейных групп пользователя с ID '{}' пуст", currentPersonDto.getPersonId());
 				throw new IllegalArgumentException(EMPTY_LIST_FAMILY_BY_OWNER_PERSON_MESSAGE);
@@ -153,6 +141,7 @@ public class FamilyServiceImpl implements FamilyService {
 		}
 	}
 
+	@Transactional
 	@Override
 	public Optional<FamilyDto> update(FamilyDto familyDto, PersonDto currentPersonDto) {
 		final var family = familyMapper.mapDtoToModel(familyDto);
@@ -167,8 +156,8 @@ public class FamilyServiceImpl implements FamilyService {
 		});
 
 		log.debug("Обновление данных семейной группы с ID: '{}' пользователя с ID: '{}'",
-				 familyUpdate.getFamilyId(),
-				 person.getPersonId());
+				  familyUpdate.getFamilyId(),
+				  person.getPersonId());
 
 		validateAnnotation(familyDto);
 
@@ -176,7 +165,7 @@ public class FamilyServiceImpl implements FamilyService {
 
 		log.debug("Создана подготовленная модель обновляемой семейной группы с ID: '{}'", familyUpdate.getFamilyId());
 		try {
-			familyRepository.update(familyUpdate);
+			familyRepository.save(familyUpdate);
 			log.info("Семейная группа с ID '{}' успешно обновлена", familyUpdate.getFamilyId());
 			return Optional.of(familyMapper.mapModelToDto(familyUpdate));
 		} catch (RuntimeException e) {
@@ -187,20 +176,15 @@ public class FamilyServiceImpl implements FamilyService {
 		}
 	}
 
-	//TODO: Будет реализовано в следующем ДЗ
-	@Override
-	public boolean exitFamily(PersonDto currentPersonDto) {
-		return false;
-	}
-
+	@Transactional
 	@Override
 	public void delete(FamilyDto familyDto, PersonDto currentPersonDto) {
 		final var family = familyMapper.mapDtoToModelLight(familyDto);
 		final var person = personMapper.mapDtoToModel(currentPersonDto);
 
 		log.debug("Удаление семейной группы с ID: '{}' пользователя с ID: '{}'",
-				 family.getFamilyId(),
-				 person.getPersonId());
+				  family.getFamilyId(),
+				  person.getPersonId());
 
 		var familyToDelete = findById(
 				family.getFamilyId(),
@@ -210,7 +194,7 @@ public class FamilyServiceImpl implements FamilyService {
 		});
 
 		try {
-			familyRepository.delete(familyToDelete.getFamilyId(), person.getPersonId());
+			familyRepository.delete(familyToDelete);
 			log.info("Данные семейной группы с ID '{}' удалены", familyToDelete.getFamilyId());
 		} catch (RuntimeException e) {
 			log.error("Ошибка при удалении данных семейной группы с ID '{}': '{}'",

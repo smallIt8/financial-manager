@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface FamilyService extends ComponentService<FamilyDto, Family, PersonDto, UUID> {
 
-	List<FamilyDto> findAllOwnerFamily(PersonDto currentPersonDto);
+	List<FamilyDto> findAllByCreatorFamily(PersonDto currentPersonDto);
 
 	boolean addMember(String email, PersonDto currentPersonDto);
 

@@ -9,12 +9,16 @@ import org.example.mapper.PersonMapper;
 import org.example.model.FinancialGoal;
 import org.example.repository.FinancialGoalRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.example.util.ValidationDtoUtil.validateAnnotation;
-import static org.example.util.constant.ErrorMessageConstant.*;
-import static org.example.util.constant.InfoMessageConstant.*;
+import static org.example.util.constant.ErrorMessageConstant.ERROR_ACCESS_FINANCIAL_GOAL_MESSAGE;
+import static org.example.util.constant.InfoMessageConstant.EMPTY_LIST_FINANCIAL_GOAL_BY_PERSON_MESSAGE;
+import static org.example.util.constant.InfoMessageConstant.NOT_FOUND_FINANCIAL_GOAL_MESSAGE;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -25,17 +29,18 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 	private final FinancialGoalMapper financialGoalMapper;
 	private final PersonMapper personMapper;
 
+	@Transactional
 	@Override
-	public void create(FinancialGoalDto financialGoalDto) {
+	public void save(FinancialGoalDto financialGoalDto) {
 		log.debug("Добавление новой долгосрочной финансовой цели пользователя с ID: '{}'", financialGoalDto.getCreatorDto().getPersonId());
 		var inputFinancialGoal = buildFinancialGoal(financialGoalDto);
 
 		final var financialGoal = financialGoalMapper.mapDtoToModel(inputFinancialGoal);
 		log.debug("Создана подготовленная модель добавляемой долгосрочной финансовой цели '{}' пользователя: '{}'",
-				 financialGoal.getFinancialGoalName(),
-				 financialGoal.getCreator().getPersonId());
+				  financialGoal.getFinancialGoalName(),
+				  financialGoal.getCreator().getPersonId());
 		try {
-			financialGoalRepository.create(financialGoal);
+			financialGoalRepository.save(financialGoal);
 			log.info("Долгосрочная финансовая цель с ID: '{}' успешно создана для пользователя c ID: '{}'",
 					 financialGoal.getFinancialGoalId(),
 					 financialGoal.getCreator().getPersonId());
@@ -45,36 +50,12 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 		}
 	}
 
-	@Override
-	public Map<FinancialGoalDto, String> createBatch(List<FinancialGoalDto> financialGoalsDto) {
-		log.debug("Добавление пакета долгосрочных финансовых целей: количество = '{}'", financialGoalsDto.size());
-		Map<FinancialGoalDto, String> errors = new LinkedHashMap<>();
-		List<FinancialGoal> financialGoalsSuccess = new ArrayList<>();
-
-		for (var financialGoalDto : financialGoalsDto) {
-			try {
-				var validFinancialGoal = buildFinancialGoal(financialGoalDto);
-				financialGoalsSuccess.add(financialGoalMapper.mapDtoToModel(validFinancialGoal));
-				log.debug("Долгосрочная финансовая цель с ID: '{}' успешно подготовлена для добавления", validFinancialGoal.getFinancialGoalId());
-			} catch (RuntimeException e) {
-				log.warn("Ошибка при создании долгосрочной финансовой цели '{}' в пакете: '{}'",
-						 financialGoalDto.getFinancialGoalName(),
-						 e.getMessage());
-				errors.put(financialGoalDto, e.getMessage());
-			}
-		}
-		if (!financialGoalsSuccess.isEmpty()) {
-			financialGoalRepository.createBatch(financialGoalsSuccess);
-			log.info("Успешно добавленные долгосрочные финансовые цели: '{}'", financialGoalsSuccess.size());
-		}
-		log.info("Пакет долгосрочных финансовых целей обработан, успешно: '{}',  количество ошибок: '{}'",
-				 financialGoalsSuccess.size(),
-				 errors.size());
-		return errors;
-	}
-
 	private FinancialGoalDto buildFinancialGoal(FinancialGoalDto financialGoalDto) {
-		validateAnnotation(financialGoalDto);
+		var violations = validateAnnotation(financialGoalDto);
+
+		if (!violations.isEmpty()) {
+			throw new IllegalArgumentException(violations.toString());
+		}
 
 		return FinancialGoalDto.builder()
 				.financialGoalId(UUID.randomUUID())
@@ -85,6 +66,7 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 				.build();
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public Optional<FinancialGoal> findById(UUID financialGoalId, UUID currentPersonId) {
 		log.debug("Получение данных долгосрочной финансовой цели по ID: '{}'", financialGoalId);
@@ -110,11 +92,12 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 		}
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public List<FinancialGoalDto> findAll(PersonDto currentPersonDto) {
 		log.debug("Получение списка долгосрочных финансовых целей пользователя с ID: '{}'", currentPersonDto.getPersonId());
 		try {
-			List<FinancialGoal> financialGoals = financialGoalRepository.findAll(currentPersonDto.getPersonId());
+			List<FinancialGoal> financialGoals = financialGoalRepository.findAllByCreatorPersonId(currentPersonDto.getPersonId());
 			if (financialGoals.isEmpty()) {
 				log.warn("Список долгосрочных финансовых целей пользователя с ID '{}' пуст", currentPersonDto.getPersonId());
 				throw new IllegalArgumentException(EMPTY_LIST_FINANCIAL_GOAL_BY_PERSON_MESSAGE);
@@ -131,14 +114,15 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 		}
 	}
 
+	@Transactional
 	@Override
 	public Optional<FinancialGoalDto> update(FinancialGoalDto financialGoalDto, PersonDto currentPersonDto) {
 		final var financialGoal = financialGoalMapper.mapDtoToModel(financialGoalDto);
 		final var person = personMapper.mapDtoToModel(currentPersonDto);
 
 		log.debug("Обновление долгосрочной финансовой цели с ID: '{}' пользователя с ID: '{}'",
-				 financialGoal.getFinancialGoalId(),
-				 person.getPersonId());
+				  financialGoal.getFinancialGoalId(),
+				  person.getPersonId());
 
 		var financialGoalUpdate = findById(
 				financialGoal.getFinancialGoalId(),
@@ -148,8 +132,8 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 		});
 
 		log.debug("Обновление данных долгосрочной финансовой цели с ID: '{}' пользователя с ID: '{}'",
-				 financialGoalUpdate.getFinancialGoalId(),
-				 person.getPersonId());
+				  financialGoalUpdate.getFinancialGoalId(),
+				  person.getPersonId());
 
 		validateAnnotation(financialGoalDto);
 
@@ -159,7 +143,7 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 
 		log.debug("Создана подготовленная модель обновляемой долгосрочной финансовой цели с ID: '{}'", financialGoalUpdate.getFinancialGoalId());
 		try {
-			financialGoalRepository.update(financialGoalUpdate);
+			financialGoalRepository.save(financialGoalUpdate);
 			log.info("Долгосрочная финансовая цель с ID '{}' успешно обновлена", financialGoalUpdate.getFinancialGoalId());
 			return Optional.of(financialGoalMapper.mapModelToDto(financialGoalUpdate));
 		} catch (RuntimeException e) {
@@ -170,14 +154,15 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 		}
 	}
 
+	@Transactional
 	@Override
 	public void delete(FinancialGoalDto financialGoalDto, PersonDto currentPersonDto) {
 		final var financialGoal = financialGoalMapper.mapDtoToModelLight(financialGoalDto);
 		final var person = personMapper.mapDtoToModel(currentPersonDto);
 
 		log.debug("Удаление долгосрочной финансовой цели с ID: '{}' пользователя с ID: '{}'",
-				 financialGoal.getFinancialGoalId(),
-				 person.getPersonId());
+				  financialGoal.getFinancialGoalId(),
+				  person.getPersonId());
 
 		var financialGoalToDelete = findById(
 				financialGoal.getFinancialGoalId(),
@@ -187,7 +172,7 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 		});
 
 		try {
-			financialGoalRepository.delete(financialGoalToDelete.getFinancialGoalId(), person.getPersonId());
+			financialGoalRepository.delete(financialGoalToDelete);
 			log.info("Данные долгосрочной финансовой цели с ID '{}' удалены", financialGoalToDelete.getFinancialGoalId());
 		} catch (RuntimeException e) {
 			log.error("Ошибка при удалении данных долгосрочной финансовой цели с ID '{}': '{}'",

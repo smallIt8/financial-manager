@@ -7,28 +7,26 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.PersonDto;
 import org.example.dto.FinancialGoalDto;
+import org.example.dto.PersonDto;
 import org.example.mapper.FinancialGoalMapper;
 import org.example.model.FinancialGoal;
 import org.example.service.FinancialGoalService;
 import org.example.util.ValidationDtoUtil;
-import org.springframework.stereotype.Component;
-
-import java.util.*;
 
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
 
-import static org.example.util.ServletSessionUtil.presenceCurrentPersonDto;
-import static org.example.util.constant.InfoMessageConstant.WARNING_DELETE_FINANCIAL_GOAL_MESSAGE;
 import static org.example.helper.jsp.JspHelper.getPath;
 import static org.example.helper.servlet.ServletHelper.actionGet;
+import static org.example.util.ServletSessionUtil.presenceCurrentPersonDto;
+import static org.example.util.constant.InfoMessageConstant.WARNING_DELETE_FINANCIAL_GOAL_MESSAGE;
 
 @Slf4j
 @RequiredArgsConstructor
-@Component
 @WebServlet("/financial-goal")
 public class FinancialGoalServlet extends HttpServlet {
 
@@ -154,7 +152,7 @@ public class FinancialGoalServlet extends HttpServlet {
 						return;
 					}
 
-					financialGoalService.create(financialGoalAddDto);
+					financialGoalService.save(financialGoalAddDto);
 					resp.sendRedirect(req.getContextPath() + "/financial-goal");
 				}
 				case "updated-financial-goal" -> {
@@ -166,7 +164,9 @@ public class FinancialGoalServlet extends HttpServlet {
 						req.getSession().setAttribute("financialGoalWarns", warns);
 
 						var financialGoalId = req.getParameter("financialGoalId");
-						resp.sendRedirect(req.getContextPath() + "/financial-goal?action=update-financial-goal&financialGoalId=" + financialGoalId);
+						resp.sendRedirect(
+								req.getContextPath() + "/financial-goal?action=update-financial-goal&financialGoalId=" +
+										financialGoalId);
 						return;
 					}
 

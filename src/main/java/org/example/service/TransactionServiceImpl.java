@@ -9,12 +9,19 @@ import org.example.mapper.TransactionMapper;
 import org.example.model.Transaction;
 import org.example.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.example.util.ValidationDtoUtil.validateAnnotation;
-import static org.example.util.constant.ErrorMessageConstant.*;
-import static org.example.util.constant.InfoMessageConstant.*;
+import static org.example.util.constant.ErrorMessageConstant.ERROR_ACCESS_TRANSACTION_MESSAGE;
+import static org.example.util.constant.InfoMessageConstant.EMPTY_LIST_TRANSACTION_BY_PERSON_MESSAGE;
+import static org.example.util.constant.InfoMessageConstant.NOT_FOUND_TRANSACTION_MESSAGE;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -25,8 +32,9 @@ public class TransactionServiceImpl implements TransactionService {
 	private final TransactionMapper transactionMapper;
 	private final PersonMapper personMapper;
 
+	@Transactional
 	@Override
-	public void create(TransactionDto transactionDto) {
+	public void save(TransactionDto transactionDto) {
 		log.debug("Добавление новой транзакции пользователя с ID: '{}'", transactionDto.getCreatorDto().getPersonId());
 		var inputTransaction = buildTransaction(transactionDto);
 
@@ -35,46 +43,58 @@ public class TransactionServiceImpl implements TransactionService {
 				 transaction.getTransactionName(),
 				 transaction.getCreator().getPersonId());
 		try {
-			transactionRepository.create(transaction);
+			transactionRepository.save(transaction);
 			log.debug("Транзакция с ID: '{}' успешно создана для пользователя c ID: '{}'",
-					 transaction.getTransactionId(),
-					 transaction.getCreator().getPersonId());
+					  transaction.getTransactionId(),
+					  transaction.getCreator().getPersonId());
 		} catch (RuntimeException e) {
 			log.error("Ошибка при создании транзакции: '{}'", e.getMessage(), e);
 			throw e;
 		}
 	}
 
+	@Transactional
 	@Override
-	public Map<TransactionDto, String> createBatch(List<TransactionDto> transactionsDto) {
+	public Map<TransactionDto, String> saveBatch(List<TransactionDto> transactionsDto) {
 		log.debug("Добавление пакета транзакций: количество = '{}'", transactionsDto.size());
 		Map<TransactionDto, String> errors = new LinkedHashMap<>();
 		List<Transaction> transactionsSuccess = new ArrayList<>();
+		int batchSize = 10;
 
 		for (var transactionDto : transactionsDto) {
 			try {
 				var validTransaction = buildTransaction(transactionDto);
 				transactionsSuccess.add(transactionMapper.mapDtoToModel(validTransaction));
 				log.debug("Транзакция с ID: '{}' успешно подготовлена для добавления", validTransaction.getTransactionId());
+
+				if (transactionsSuccess.size() >= batchSize) {
+					transactionRepository.saveAll(transactionsSuccess);
+					transactionsSuccess.clear();
+				}
 			} catch (RuntimeException e) {
 				log.error("Ошибка при создании транзакции '{}' в пакете: '{}'",
-						 transactionDto.getTransactionName(),
-						 e.getMessage());
+						  transactionDto.getTransactionName(),
+						  e.getMessage());
 				errors.put(transactionDto, e.getMessage());
 			}
 		}
 		if (!transactionsSuccess.isEmpty()) {
-			transactionRepository.createBatch(transactionsSuccess);
+			transactionRepository.saveAll(transactionsSuccess);
 			log.info("Успешно добавленные транзакции: '{}'", transactionsSuccess.size());
 		}
 		log.info("Пакет транзакций обработан, успешно: '{}',  количество ошибок: '{}'",
 				 transactionsSuccess.size(),
 				 errors.size());
+		transactionsSuccess.clear();
 		return errors;
 	}
 
 	private TransactionDto buildTransaction(TransactionDto transactionDto) {
-		validateAnnotation(transactionDto);
+		var violations = validateAnnotation(transactionDto);
+
+		if (!violations.isEmpty()) {
+			throw new IllegalArgumentException(violations.toString());
+		}
 
 		return TransactionDto.builder()
 				.transactionId(UUID.randomUUID())
@@ -87,11 +107,12 @@ public class TransactionServiceImpl implements TransactionService {
 				.build();
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public Optional<Transaction> findById(UUID transactionId, UUID currentPersonId) {
 		log.debug("Получение данных транзакции по ID: '{}'", transactionId);
 		try {
-			Optional<Transaction> transactionOpt = transactionRepository.findById(transactionId);
+			Optional<Transaction> transactionOpt = transactionRepository.findByTransactionId(transactionId);
 			if (transactionOpt.isEmpty()) {
 				log.warn("Транзакция с ID: '{}' не найдена", transactionId);
 				throw new IllegalArgumentException(NOT_FOUND_TRANSACTION_MESSAGE);
@@ -107,11 +128,12 @@ public class TransactionServiceImpl implements TransactionService {
 		}
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public List<TransactionDto> findAll(PersonDto currentPersonDto) {
 		log.debug("Получение списка транзакций пользователя с ID: '{}'", currentPersonDto.getPersonId());
 		try {
-			List<Transaction> transactions = transactionRepository.findAll(currentPersonDto.getPersonId());
+			List<Transaction> transactions = transactionRepository.findAllByCreatorPersonId(currentPersonDto.getPersonId());
 			if (transactions.isEmpty()) {
 				log.warn("Список транзакций пользователя с ID '{}' пуст", currentPersonDto.getPersonId());
 				throw new IllegalArgumentException(EMPTY_LIST_TRANSACTION_BY_PERSON_MESSAGE);
@@ -126,14 +148,15 @@ public class TransactionServiceImpl implements TransactionService {
 		}
 	}
 
+	@Transactional
 	@Override
 	public Optional<TransactionDto> update(TransactionDto transactionDto, PersonDto currentPersonDto) {
 		final var transaction = transactionMapper.mapDtoToModel(transactionDto);
 		final var person = personMapper.mapDtoToModel(currentPersonDto);
 
 		log.debug("Обновление транзакции с ID: '{}' пользователя с ID: '{}'",
-				 transaction.getTransactionId(),
-				 person.getPersonId());
+				  transaction.getTransactionId(),
+				  person.getPersonId());
 
 		var transactionUpdate = findById(
 				transaction.getTransactionId(),
@@ -143,8 +166,8 @@ public class TransactionServiceImpl implements TransactionService {
 		});
 
 		log.debug("Обновление данных транзакции с ID: '{}' пользователя с ID: '{}'",
-				 transactionUpdate.getTransactionId(),
-				 person.getPersonId());
+				  transactionUpdate.getTransactionId(),
+				  person.getPersonId());
 
 		validateAnnotation(transactionDto);
 
@@ -156,7 +179,7 @@ public class TransactionServiceImpl implements TransactionService {
 
 		log.debug("Создана подготовленная модель обновляемой транзакции с ID: '{}'", transactionUpdate.getTransactionId());
 		try {
-			transactionRepository.update(transactionUpdate);
+			transactionRepository.save(transactionUpdate);
 			log.info("Транзакция с ID '{}' успешно обновлена", transactionUpdate.getTransactionId());
 			return Optional.of(transactionMapper.mapModelToDto(transactionUpdate));
 		} catch (RuntimeException e) {
@@ -167,13 +190,14 @@ public class TransactionServiceImpl implements TransactionService {
 		}
 	}
 
+	@Transactional
 	@Override
 	public void delete(TransactionDto transactionDto, PersonDto currentPersonDto) {
 		final var transaction = transactionMapper.mapDtoToModelLight(transactionDto);
 		final var person = personMapper.mapDtoToModel(currentPersonDto);
 
 		log.debug("Удаление транзакции с ID: '{}' пользователя с ID: '{}'",
-				 transaction.getTransactionId(), person.getPersonId());
+				  transaction.getTransactionId(), person.getPersonId());
 
 		var transactionToDelete = findById(
 				transaction.getTransactionId(),
@@ -183,7 +207,7 @@ public class TransactionServiceImpl implements TransactionService {
 		});
 
 		try {
-			transactionRepository.delete(transactionToDelete.getTransactionId(), person.getPersonId());
+			transactionRepository.delete(transactionToDelete);
 			log.info("Данные транзакции с ID '{}' удалены", transactionToDelete.getTransactionId());
 		} catch (RuntimeException e) {
 			log.error("Ошибка при удалении данных транзакции с ID '{}': '{}'",

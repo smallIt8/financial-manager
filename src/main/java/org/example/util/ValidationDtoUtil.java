@@ -1,14 +1,17 @@
 package org.example.util;
 
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
-import jakarta.validation.ConstraintViolation;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @UtilityClass
@@ -37,15 +40,11 @@ public class ValidationDtoUtil {
 			for (ConstraintViolation<T> violation : violations) {
 				warns.computeIfAbsent(violation.getPropertyPath().toString(), k -> new ArrayList<>())
 						.add(violation.getMessage());
-				log.warn("Нарушение валидации поле: '{}', значение: '{}', ошибка: '{}'",
+				log.warn("\nНарушение валидации, поля: '{}'\nзначение: '{}'\nошибка:\n{}",
 						 violation.getPropertyPath(),
 						 violation.getInvalidValue(),
 						 violation.getMessage());
 			}
-			var warnMessage = warns.toString();
-			log.error("Валидация объекта класса '{}' завершилась с ошибкой: {}",
-					  dto.getClass().getSimpleName(),
-					  warnMessage);
 			return warns;
 		}
 		log.info("Валидация объекта класса '{}' успешно пройдена",

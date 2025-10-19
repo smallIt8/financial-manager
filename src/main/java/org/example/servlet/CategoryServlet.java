@@ -7,28 +7,26 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.PersonDto;
 import org.example.dto.CategoryDto;
+import org.example.dto.PersonDto;
 import org.example.mapper.CategoryMapper;
 import org.example.model.Category;
 import org.example.model.CategoryType;
 import org.example.service.CategoryService;
 import org.example.util.ValidationDtoUtil;
-import org.springframework.stereotype.Component;
-
-import java.util.*;
 
 import java.io.IOException;
+import java.util.Optional;
+import java.util.UUID;
 
+import static org.example.helper.jsp.JspHelper.getPath;
+import static org.example.helper.servlet.ServletHelper.actionGet;
 import static org.example.util.ServletSessionUtil.presenceCurrentPersonDto;
 import static org.example.util.constant.InfoMessageConstant.EMPTY_LIST_CATEGORY_BY_PERSON_MESSAGE;
 import static org.example.util.constant.InfoMessageConstant.WARNING_DELETE_CATEGORY_MESSAGE;
-import static org.example.helper.jsp.JspHelper.getPath;
-import static org.example.helper.servlet.ServletHelper.actionGet;
 
 @Slf4j
 @RequiredArgsConstructor
-@Component
 @WebServlet("/category")
 public class CategoryServlet extends HttpServlet {
 
@@ -183,7 +181,7 @@ public class CategoryServlet extends HttpServlet {
 						return;
 					}
 
-					categoryService.create(categoryAddDto);
+					categoryService.save(categoryAddDto);
 
 					if ("transact".equals(backTo)) {
 						resp.sendRedirect(req.getContextPath() + "/transact?action=add");
@@ -202,7 +200,8 @@ public class CategoryServlet extends HttpServlet {
 						req.getSession().setAttribute("categoryWarns", warns);
 
 						var categoryId = req.getParameter("categoryId");
-						resp.sendRedirect(req.getContextPath() + "/category?action=update-category&categoryId=" + categoryId);
+						resp.sendRedirect(
+								req.getContextPath() + "/category?action=update-category&categoryId=" + categoryId);
 						return;
 					}
 

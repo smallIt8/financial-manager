@@ -7,26 +7,24 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.PersonDto;
 import org.example.dto.FamilyDto;
+import org.example.dto.PersonDto;
 import org.example.mapper.FamilyMapper;
 import org.example.model.Family;
 import org.example.service.FamilyService;
 import org.example.util.ValidationDtoUtil;
-import org.springframework.stereotype.Component;
-
-import java.util.*;
 
 import java.io.IOException;
+import java.util.Optional;
+import java.util.UUID;
 
-import static org.example.util.ServletSessionUtil.presenceCurrentPersonDto;
-import static org.example.util.constant.InfoMessageConstant.WARNING_DELETE_FAMILY_MESSAGE;
 import static org.example.helper.jsp.JspHelper.getPath;
 import static org.example.helper.servlet.ServletHelper.actionGet;
+import static org.example.util.ServletSessionUtil.presenceCurrentPersonDto;
+import static org.example.util.constant.InfoMessageConstant.WARNING_DELETE_FAMILY_MESSAGE;
 
 @Slf4j
 @RequiredArgsConstructor
-@Component
 @WebServlet("/family")
 public class FamilyServlet extends HttpServlet {
 
@@ -52,21 +50,22 @@ public class FamilyServlet extends HttpServlet {
 					req.getSession().removeAttribute("familyWarns");
 				}
 
-				req.getRequestDispatcher(getPath("family", "family-add"))
-						.forward(req, resp);
+				req.getRequestDispatcher(getPath("family", "family-add")).forward(req, resp);
 			}
 			case "list", "update", "delete" -> {
-				var families = familyService.findAllOwnerFamily(currentPersonDto);
+				var families = familyService.findAllByCreatorFamily(currentPersonDto);
 				req.setAttribute("families", families);
 
 				switch (action) {
-					case "list" -> req.getRequestDispatcher(getPath("family", "family-list"))
-							.forward(req, resp);
-					case "update" -> req.getRequestDispatcher(getPath("family", "family-update"))
-							.forward(req, resp);
-					case "delete" -> req.getRequestDispatcher(getPath("family", "family-delete"))
-							.forward(req, resp);
+					case "list" -> req.getRequestDispatcher(getPath("family", "family-list")).forward(req, resp);
+					case "update" -> req.getRequestDispatcher(getPath("family", "family-update")).forward(req, resp);
+					case "delete" -> req.getRequestDispatcher(getPath("family", "family-delete")).forward(req, resp);
 				}
+			}
+			case "list-group-member" -> {
+				var families = familyService.findAll(currentPersonDto);
+				req.setAttribute("families", families);
+				req.getRequestDispatcher(getPath("family", "family-list")).forward(req, resp);
 			}
 			case "update-family" -> {
 				var familyId = UUID.fromString(req.getParameter("familyId"));
@@ -83,9 +82,7 @@ public class FamilyServlet extends HttpServlet {
 					if (familyOpt.isPresent()) {
 						req.setAttribute("family", familyMapper.mapModelToDto(familyOpt.get()));
 					} else {
-						log.warn("Семейная группа для обновления с ID '{}' не найдена для пользователя '{}'",
-								 familyId,
-								 currentPersonId);
+						log.warn("Семейная группа для обновления с ID '{}' не найдена для пользователя '{}'", familyId, currentPersonId);
 						resp.sendRedirect(req.getContextPath() + "/family");
 						return;
 					}
@@ -97,8 +94,7 @@ public class FamilyServlet extends HttpServlet {
 				}
 
 				req.setAttribute("action", "update-family");
-				req.getRequestDispatcher(getPath("family", "family-update"))
-						.forward(req, resp);
+				req.getRequestDispatcher(getPath("family", "family-update")).forward(req, resp);
 			}
 			case "delete-family" -> {
 				var familyId = UUID.fromString(req.getParameter("familyId"));
@@ -112,17 +108,13 @@ public class FamilyServlet extends HttpServlet {
 					req.setAttribute("family", familyDto);
 					req.setAttribute("action", "delete-family");
 					req.setAttribute("warningMessage", WARNING_DELETE_FAMILY_MESSAGE);
-					req.getRequestDispatcher(getPath("family", "family-delete"))
-							.forward(req, resp);
+					req.getRequestDispatcher(getPath("family", "family-delete")).forward(req, resp);
 				} else {
-					log.warn("Семейная группа для удаления с ID '{}' не найдена для пользователя '{}'",
-							 familyId,
-							 currentPersonId);
+					log.warn("Семейная группа для удаления с ID '{}' не найдена для пользователя '{}'", familyId, currentPersonId);
 					resp.sendRedirect(req.getContextPath() + "/family");
 				}
 			}
-			case "back", "family-menu" -> req.getRequestDispatcher(getPath("family", "family-menu"))
-					.forward(req, resp);
+			case "back", "family-menu" -> req.getRequestDispatcher(getPath("family", "family-menu")).forward(req, resp);
 			default -> resp.sendRedirect(req.getContextPath() + "/main-person");
 		}
 	}
@@ -132,11 +124,7 @@ public class FamilyServlet extends HttpServlet {
 		var action = req.getParameter("action");
 		var currentPersonDto = presenceCurrentPersonDto(req, resp);
 
-		log.info("Пользователь '{}' в меню '{}' выбирает действие '{}'",
-				 currentPersonDto.getFullName(),
-				 req.getServletPath(),
-				 action
-		);
+		log.info("Пользователь '{}' в меню '{}' выбирает действие '{}'", currentPersonDto.getFullName(), req.getServletPath(), action);
 
 		try {
 			switch (action) {
@@ -151,7 +139,7 @@ public class FamilyServlet extends HttpServlet {
 						return;
 					}
 
-					familyService.create(familyAddDto);
+					familyService.save(familyAddDto);
 					resp.sendRedirect(req.getContextPath() + "/family");
 				}
 				case "updated-family" -> {
@@ -177,12 +165,8 @@ public class FamilyServlet extends HttpServlet {
 				default -> resp.sendRedirect(req.getContextPath() + "/family");
 			}
 		} catch (Exception e) {
-			log.error("Ошибка при обработке действия '{}' для пользователя '{}'",
-					  action,
-					  currentPersonDto.getUserName(),
-					  e);
-			req.getRequestDispatcher(getPath("family", "family-menu"))
-					.forward(req, resp);
+			log.error("Ошибка при обработке действия '{}' для пользователя '{}'", action, currentPersonDto.getUserName(), e);
+			req.getRequestDispatcher(getPath("family", "family-menu")).forward(req, resp);
 			req.setAttribute("errorMessage", e.getMessage());
 		}
 	}
@@ -190,25 +174,16 @@ public class FamilyServlet extends HttpServlet {
 	private FamilyDto buildFamilyDto(HttpServletRequest req, boolean isAdd, boolean isDelete, PersonDto currentPersonDto) {
 		if (isDelete) {
 			var familyId = UUID.fromString(req.getParameter("familyId"));
-			return FamilyDto.builder()
-					.familyId(familyId)
-					.build();
+			return FamilyDto.builder().familyId(familyId).build();
 		}
 
 		var name = req.getParameter("name");
 
 		if (isAdd) {
-			return FamilyDto.builder()
-					.familyName(name)
-					.creatorDto(currentPersonDto)
-					.build();
+			return FamilyDto.builder().familyName(name).creatorDto(currentPersonDto).build();
 		} else {
 			var familyId = UUID.fromString(req.getParameter("familyId"));
-			return FamilyDto.builder()
-					.familyId(familyId)
-					.familyName(name)
-					.creatorDto(currentPersonDto)
-					.build();
+			return FamilyDto.builder().familyId(familyId).familyName(name).creatorDto(currentPersonDto).build();
 		}
 	}
 }

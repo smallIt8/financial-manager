@@ -8,10 +8,6 @@ public class InfoMessageConstant {
 	// ========== Сообщения о выполняемых действиях ==========
 
 	//TODO: Будет использовано на Spring
-	public static final String WELCOME_MESSAGE = "Добро пожаловать ";
-	public static final String REGISTRATION_PERSON_MESSAGE = "Регистрация:";
-	public static final String CREATION_FAMILY_MESSAGE = "Создание семейной группы:";
-	public static final String ADDING_BATCH_MESSAGE = "Запуск пакетного добавления сотрудников:";
 	public static final String FINISHING_MESSAGE = "Завершение программы.";
 
 	// ========== Информационные сообщения ==========
@@ -35,31 +31,26 @@ public class InfoMessageConstant {
 					Внимание! Это действие необратимо.
 					Вы действительно хотите удалить свою учетную запись?
 					""";
-
 	public static final String WARNING_DELETE_TRANSACTION_MESSAGE =
 			"""
 					Внимание! Это действие необратимо.
 					Вы действительно хотите удалить выбранную транзакцию?
 					""";
-
 	public static final String WARNING_DELETE_BUDGET_MESSAGE =
 			"""
 					Внимание! Это действие необратимо.
 					Вы действительно хотите удалить выбранный бюджет?
 					""";
-
 	public static final String WARNING_DELETE_CATEGORY_MESSAGE =
 			"""
 					Внимание! Это действие необратимо.
 					Вы действительно хотите удалить выбранную категорию?
 					""";
-
 	public static final String WARNING_DELETE_FINANCIAL_GOAL_MESSAGE =
 			"""
 					Внимание! Это действие необратимо.
 					Вы действительно хотите удалить выбранную долгосрочную финансовую цель?
 					""";
-
 	public static final String WARNING_DELETE_FAMILY_MESSAGE =
 			"""
 					Внимание! Это действие необратимо.
@@ -69,9 +60,9 @@ public class InfoMessageConstant {
 	// ========== Сообщения о выполненных действиях ==========
 
 	//TODO: Будет использовано на Spring
+	public static final String ENTRY_MESSAGE = "Вы авторизовались.";
 	public static final String REGISTERED_MESSAGE = "Вы зарегистрировались.";
 	public static final String CREATED_FAMILY_MESSAGE = "Вы создали семейную группу.";
-	public static final String ADDED_PERSONS_MESSAGE = "Пакетный ввод сотрудников завершен.";
 	public static final String UPDATED_PERSON_MESSAGE = "Вы обновили данные пользователя.";
 	public static final String UPDATED_PERSON_PASSWORD_MESSAGE = "Вы обновили пароль пользователя.";
 	public static final String UPDATED_FAMILY_MESSAGE = "Вы обновили имя семейной группы.";

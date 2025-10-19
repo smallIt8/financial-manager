@@ -9,19 +9,17 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.dto.PersonDto;
 import org.example.service.PersonService;
-import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
+import static org.example.helper.jsp.JspHelper.getPath;
+import static org.example.helper.servlet.ServletHelper.actionGet;
 import static org.example.util.ServletSessionUtil.presenceCurrentPersonDto;
 import static org.example.util.constant.ErrorMessageConstant.ERROR_UPDATE_PERSON_PASSWORD_MESSAGE;
 import static org.example.util.constant.InfoMessageConstant.WARNING_DELETE_PERSON_MESSAGE;
-import static org.example.helper.jsp.JspHelper.getPath;
-import static org.example.helper.servlet.ServletHelper.actionGet;
 
 @Slf4j
 @RequiredArgsConstructor
-@Component
 @WebServlet("/main-person")
 public class PersonServlet extends HttpServlet {
 

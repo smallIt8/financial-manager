@@ -9,12 +9,16 @@ import org.example.mapper.PersonMapper;
 import org.example.model.Category;
 import org.example.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.example.util.ValidationDtoUtil.validateAnnotation;
-import static org.example.util.constant.ErrorMessageConstant.*;
-import static org.example.util.constant.InfoMessageConstant.*;
+import static org.example.util.constant.ErrorMessageConstant.ERROR_ACCESS_CATEGORY_MESSAGE;
+import static org.example.util.constant.InfoMessageConstant.EMPTY_LIST_CATEGORY_BY_PERSON_MESSAGE;
+import static org.example.util.constant.InfoMessageConstant.NOT_FOUND_CATEGORY_MESSAGE;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -25,17 +29,18 @@ public class CategoryServiceImpl implements CategoryService {
 	private final CategoryMapper categoryMapper;
 	private final PersonMapper personMapper;
 
+	@Transactional
 	@Override
-	public void create(CategoryDto categoryDto) {
+	public void save(CategoryDto categoryDto) {
 		log.debug("Добавление новой категории пользователя с ID: '{}'", categoryDto.getCreatorDto().getPersonId());
 		var inputCategory = buildCategory(categoryDto);
 
 		final var category = categoryMapper.mapDtoToModel(inputCategory);
 		log.debug("Создана подготовленная модель добавляемой категории '{}' пользователя: '{}'",
-				 category.getCategoryName(),
-				 category.getCreator().getPersonId());
+				  category.getCategoryName(),
+				  category.getCreator().getPersonId());
 		try {
-			categoryRepository.create(category);
+			categoryRepository.save(category);
 			log.info("Категория с ID: '{}' успешно создана для пользователя c ID: '{}'",
 					 category.getCategoryId(),
 					 category.getCreator().getPersonId());
@@ -45,37 +50,12 @@ public class CategoryServiceImpl implements CategoryService {
 		}
 	}
 
-	@Override
-	public Map<CategoryDto, String> createBatch(List<CategoryDto> categoriesDto) {
-		log.debug("Добавление пакета категорий: количество = '{}'", categoriesDto.size());
-		Map<CategoryDto, String> errors = new LinkedHashMap<>();
-		List<Category> categoriesSuccess = new ArrayList<>();
-
-		for (var categoryDto : categoriesDto) {
-			try {
-				var validDto = buildCategory(categoryDto);
-				categoriesSuccess.add(categoryMapper.mapDtoToModel(validDto));
-				log.debug("Категория с ID: '{}' успешно подготовлена для добавления", validDto.getCategoryId());
-			} catch (RuntimeException e) {
-				log.warn("Ошибка при создании категории '{}' в пакете: '{}'",
-						 categoryDto.getCategoryName(),
-						 e.getMessage());
-				errors.put(categoryDto, e.getMessage());
-			}
-		}
-		if (!categoriesSuccess.isEmpty()) {
-			categoryRepository.createBatch(categoriesSuccess);
-			log.info("Успешно добавленные категории: '{}'", categoriesSuccess.size());
-		}
-		log.info("Пакет категорий обработан, успешно: '{}',  количество ошибок: '{}'",
-				 categoriesSuccess.size(),
-				 errors.size());
-		return errors;
-	}
-
 	private CategoryDto buildCategory(CategoryDto categoryDto) {
-		validateAnnotation(categoryDto);
+		var violations = validateAnnotation(categoryDto);
 
+		if (!violations.isEmpty()) {
+			throw new IllegalArgumentException(violations.toString());
+		}
 		return CategoryDto.builder()
 				.categoryId(UUID.randomUUID())
 				.categoryName(categoryDto.getCategoryName())
@@ -84,6 +64,7 @@ public class CategoryServiceImpl implements CategoryService {
 				.build();
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public Optional<Category> findById(UUID categoryId, UUID currentPersonId) {
 		log.debug("Получение данных категории по ID: '{}'", categoryId);
@@ -105,11 +86,12 @@ public class CategoryServiceImpl implements CategoryService {
 		}
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public List<CategoryDto> findAll(PersonDto currentPersonDto) {
 		log.debug("Получение списка категорий пользователя с ID: '{}'", currentPersonDto.getPersonId());
 		try {
-			List<Category> categories = categoryRepository.findAll(currentPersonDto.getPersonId());
+			List<Category> categories = categoryRepository.findAllByCreatorPersonId(currentPersonDto.getPersonId());
 			if (categories.isEmpty()) {
 				log.debug("Список категорий пользователя с ID '{}' пуст", currentPersonDto.getPersonId());
 				throw new IllegalArgumentException(EMPTY_LIST_CATEGORY_BY_PERSON_MESSAGE);
@@ -124,30 +106,30 @@ public class CategoryServiceImpl implements CategoryService {
 		}
 	}
 
+	@Transactional
 	@Override
 	public Optional<CategoryDto> update(CategoryDto categoryDto, PersonDto currentPersonDto) {
 		final var category = categoryMapper.mapDtoToModel(categoryDto);
 		final var person = personMapper.mapDtoToModel(currentPersonDto);
 
 		log.debug("Обновление категории с ID: '{}' пользователя с ID: '{}'", category.getCategoryId(), person.getPersonId());
-
-		var categoryUpdate = findById(
-				category.getCategoryId(),
-				person.getPersonId()).orElseThrow(() -> {
+		Optional<Category> categoryOpt = findById(category.getCategoryId(), person.getPersonId());
+		if (categoryOpt.isEmpty()) {
 			log.warn("Не удалось обновить категорию с ID '{}' - категория не найдена", category.getCategoryId());
-			return new IllegalArgumentException(NOT_FOUND_CATEGORY_MESSAGE);
-		});
+			throw new IllegalArgumentException(NOT_FOUND_CATEGORY_MESSAGE);
+		}
 
+		var categoryUpdate = categoryOpt.get();
 		log.debug("Обновление данных категории с ID: '{}' пользователя с ID: '{}'",
-				 categoryUpdate.getCategoryId(),
-				 person.getPersonId());
+				  categoryUpdate.getCategoryId(),
+				  person.getPersonId());
 
 		validateAnnotation(categoryDto);
 		categoryUpdate.setCategoryName(category.getCategoryName());
 
 		log.debug("Создана подготовленная модель обновляемой категории с ID: '{}'", categoryUpdate.getCategoryId());
 		try {
-			categoryRepository.update(categoryUpdate);
+			categoryRepository.save(categoryUpdate);
 			log.info("Категория с ID '{}' успешно обновлена", categoryUpdate.getCategoryId());
 			return Optional.of(categoryMapper.mapModelToDto(categoryUpdate));
 		} catch (RuntimeException e) {
@@ -156,22 +138,22 @@ public class CategoryServiceImpl implements CategoryService {
 		}
 	}
 
+	@Transactional
 	@Override
 	public void delete(CategoryDto categoryDto, PersonDto currentPersonDto) {
 		final var category = categoryMapper.mapDtoToModelLight(categoryDto);
 		final var person = personMapper.mapDtoToModel(currentPersonDto);
 
 		log.debug("Удаление категории с ID: '{}' пользователя с ID: '{}'", category.getCategoryId(), person.getPersonId());
-
-		var categoryToDelete = findById(
-				category.getCategoryId(),
-				person.getPersonId()).orElseThrow(() -> {
+		Optional<Category> categoryOpt = findById(category.getCategoryId(), person.getPersonId());
+		if (categoryOpt.isEmpty()) {
 			log.warn("Не удалось удалить категорию с ID '{}' - категория не найдена", category.getCategoryId());
-			return new IllegalArgumentException(NOT_FOUND_CATEGORY_MESSAGE);
-		});
+			throw new IllegalArgumentException(NOT_FOUND_CATEGORY_MESSAGE);
+		}
 
+		var categoryToDelete = categoryOpt.get();
 		try {
-			categoryRepository.delete(categoryToDelete.getCategoryId(), person.getPersonId());
+			categoryRepository.delete(categoryToDelete);
 			log.info("Данные категории с ID '{}' удалены", categoryToDelete.getCategoryId());
 		} catch (RuntimeException e) {
 			log.error("Ошибка при удалении данных категории с ID '{}': '{}'",
