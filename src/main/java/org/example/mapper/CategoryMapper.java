@@ -1,8 +1,8 @@
 package org.example.mapper;
 
 import lombok.RequiredArgsConstructor;
-import org.example.dto.CategoryDto;
-import org.example.model.Category;
+import org.example.model.dto.CategoryDto;
+import org.example.model.entity.Category;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -13,44 +13,44 @@ public class CategoryMapper {
 
 	private final PersonMapper personMapper;
 
-	public List<CategoryDto> mapModelToDtoList(List<Category> categories) {
+	public List<CategoryDto> mapEntityToDtoList(List<Category> categories) {
 		return categories.stream()
-				.map(this::mapModelToDto)
+				.map(this::mapEntityToDto)
 				.toList();
 	}
 
-	public CategoryDto mapModelToDto(Category category) {
+	public CategoryDto mapEntityToDto(Category category) {
 		return CategoryDto.builder()
 				.categoryId(category.getCategoryId())
 				.categoryName(category.getCategoryName())
 				.type(category.getType())
-				.creatorDto(personMapper.mapModelToDtoLight(category.getCreator()))
+				.creatorDto(personMapper.mapEntityToDtoLight(category.getCreator()))
 				.build();
 	}
 
-	public CategoryDto mapModelToDtoLight(Category category) {
+	public CategoryDto mapEntityToDtoLight(Category category) {
 		return CategoryDto.builder()
 				.categoryId(category.getCategoryId())
 				.categoryName(category.getCategoryName())
 				.build();
 	}
 
-	public List<Category> mapDtoToModelList(List<CategoryDto> categoriesDto) {
+	public List<Category> mapDtoToEntityList(List<CategoryDto> categoriesDto) {
 		return categoriesDto.stream()
-				.map(this::mapDtoToModel)
+				.map(this::mapDtoToEntity)
 				.toList();
 	}
 
-	public Category mapDtoToModel(CategoryDto categoryDto) {
+	public Category mapDtoToEntity(CategoryDto categoryDto) {
 		return Category.builder()
 				.categoryId(categoryDto.getCategoryId())
 				.categoryName(categoryDto.getCategoryName())
 				.type(categoryDto.getType())
-				.creator(personMapper.mapDtoToModelLight(categoryDto.getCreatorDto()))
+				.creator(personMapper.mapDtoToEntityLight(categoryDto.getCreatorDto()))
 				.build();
 	}
 
-	public Category mapDtoToModelLight(CategoryDto categoryDto) {
+	public Category mapDtoToEntityLight(CategoryDto categoryDto) {
 		return Category.builder()
 				.categoryId(categoryDto.getCategoryId())
 				.build();

@@ -1,8 +1,8 @@
 package org.example.mapper;
 
 import lombok.RequiredArgsConstructor;
-import org.example.dto.FinancialGoalDto;
-import org.example.model.FinancialGoal;
+import org.example.model.dto.FinancialGoalDto;
+import org.example.model.entity.FinancialGoal;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -13,41 +13,41 @@ public class FinancialGoalMapper {
 
 	private final PersonMapper personMapper;
 
-	public List<FinancialGoalDto> mapModelToDtoList(List<FinancialGoal> financialGoals) {
+	public List<FinancialGoalDto> mapEntityToDtoList(List<FinancialGoal> financialGoals) {
 		return financialGoals.stream()
-				.map(this::mapModelToDto)
+				.map(this::mapEntityToDto)
 				.toList();
 	}
 
-	public FinancialGoalDto mapModelToDto(FinancialGoal financialGoal) {
+	public FinancialGoalDto mapEntityToDto(FinancialGoal financialGoal) {
 		return FinancialGoalDto.builder()
 				.financialGoalId(financialGoal.getFinancialGoalId())
 				.financialGoalName(financialGoal.getFinancialGoalName())
 				.targetAmount(financialGoal.getTargetAmount())
 				.endDate(financialGoal.getEndDate())
-				.creatorDto(personMapper.mapModelToDtoLight(financialGoal.getCreator()))
+				.creatorDto(personMapper.mapEntityToDtoLight(financialGoal.getCreator()))
 				.createDate(financialGoal.getCreateDate())
 				.build();
 	}
 
-	public List<FinancialGoal> mapDtoToModelList(List<FinancialGoalDto> financialGoalsDto) {
+	public List<FinancialGoal> mapDtoToEntityList(List<FinancialGoalDto> financialGoalsDto) {
 		return financialGoalsDto.stream()
-				.map(this::mapDtoToModel)
+				.map(this::mapDtoToEntity)
 				.toList();
 	}
 
-	public FinancialGoal mapDtoToModel(FinancialGoalDto financialGoalDto) {
+	public FinancialGoal mapDtoToEntity(FinancialGoalDto financialGoalDto) {
 		return FinancialGoal.builder()
 				.financialGoalId(financialGoalDto.getFinancialGoalId())
 				.financialGoalName(financialGoalDto.getFinancialGoalName())
 				.targetAmount(financialGoalDto.getTargetAmount())
 				.endDate(financialGoalDto.getEndDate())
-				.creator(personMapper.mapDtoToModelLight(financialGoalDto.getCreatorDto()))
+				.creator(personMapper.mapDtoToEntityLight(financialGoalDto.getCreatorDto()))
 				.createDate(financialGoalDto.getCreateDate())
 				.build();
 	}
 
-	public FinancialGoal mapDtoToModelLight(FinancialGoalDto financialGoalDto) {
+	public FinancialGoal mapDtoToEntityLight(FinancialGoalDto financialGoalDto) {
 		return FinancialGoal.builder()
 				.financialGoalId(financialGoalDto.getFinancialGoalId())
 				.build();

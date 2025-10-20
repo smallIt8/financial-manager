@@ -1,15 +1,15 @@
 package org.example.mapper;
 
 import lombok.RequiredArgsConstructor;
-import org.example.dto.PersonDto;
-import org.example.model.Person;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Person;
 import org.springframework.stereotype.Component;
 
 @RequiredArgsConstructor
 @Component
 public class PersonMapper {
 
-	public PersonDto mapModelToDto(Person person) {
+	public PersonDto mapEntityToDto(Person person) {
 		return PersonDto.builder()
 				.personId(person.getPersonId())
 				.userName(person.getUserName())
@@ -19,13 +19,13 @@ public class PersonMapper {
 				.build();
 	}
 
-	public PersonDto mapModelToDtoLight(Person person) {
+	public PersonDto mapEntityToDtoLight(Person person) {
 		return PersonDto.builder()
 				.personId(person.getPersonId())
 				.build();
 	}
 
-	public Person mapDtoToModel(PersonDto personDto) {
+	public Person mapDtoToEntity(PersonDto personDto) {
 		return Person.builder()
 				.personId(personDto.getPersonId())
 				.userName(personDto.getUserName())
@@ -36,7 +36,7 @@ public class PersonMapper {
 				.build();
 	}
 
-	public Person mapDtoToModelLight(PersonDto personDto) {
+	public Person mapDtoToEntityLight(PersonDto personDto) {
 		return Person.builder()
 				.personId(personDto.getPersonId())
 				.build();

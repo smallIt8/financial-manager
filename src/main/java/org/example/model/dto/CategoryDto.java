@@ -1,4 +1,4 @@
-package org.example.dto;
+package org.example.model.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.example.model.CategoryType;
+import org.example.model.entity.CategoryType;
 
 import java.util.UUID;
 

@@ -2,11 +2,11 @@ package org.example.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.PersonDto;
-import org.example.dto.TransactionDto;
 import org.example.mapper.PersonMapper;
 import org.example.mapper.TransactionMapper;
-import org.example.model.Transaction;
+import org.example.model.dto.PersonDto;
+import org.example.model.dto.TransactionDto;
+import org.example.model.entity.Transaction;
 import org.example.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,7 +38,7 @@ public class TransactionServiceImpl implements TransactionService {
 		log.debug("Добавление новой транзакции пользователя с ID: '{}'", transactionDto.getCreatorDto().getPersonId());
 		var inputTransaction = buildTransaction(transactionDto);
 
-		final var transaction = transactionMapper.mapDtoToModel(inputTransaction);
+		final var transaction = transactionMapper.mapDtoToEntity(inputTransaction);
 		log.info("Создана подготовленная модель добавляемой транзакции '{}' пользователя: '{}'",
 				 transaction.getTransactionName(),
 				 transaction.getCreator().getPersonId());
@@ -64,7 +64,7 @@ public class TransactionServiceImpl implements TransactionService {
 		for (var transactionDto : transactionsDto) {
 			try {
 				var validTransaction = buildTransaction(transactionDto);
-				transactionsSuccess.add(transactionMapper.mapDtoToModel(validTransaction));
+				transactionsSuccess.add(transactionMapper.mapDtoToEntity(validTransaction));
 				log.debug("Транзакция с ID: '{}' успешно подготовлена для добавления", validTransaction.getTransactionId());
 
 				if (transactionsSuccess.size() >= batchSize) {
@@ -139,7 +139,7 @@ public class TransactionServiceImpl implements TransactionService {
 				throw new IllegalArgumentException(EMPTY_LIST_TRANSACTION_BY_PERSON_MESSAGE);
 			}
 			log.info("Получено '{}' транзакций пользователя с ID '{}':", transactions.size(), currentPersonDto.getPersonId());
-			return transactionMapper.mapModelToDtoList(transactions);
+			return transactionMapper.mapEntityToDtoList(transactions);
 		} catch (RuntimeException e) {
 			log.error("Ошибка при получении списка транзакций пользователя '{}': '{}'",
 					  currentPersonDto.getPersonId(),
@@ -151,8 +151,8 @@ public class TransactionServiceImpl implements TransactionService {
 	@Transactional
 	@Override
 	public Optional<TransactionDto> update(TransactionDto transactionDto, PersonDto currentPersonDto) {
-		final var transaction = transactionMapper.mapDtoToModel(transactionDto);
-		final var person = personMapper.mapDtoToModel(currentPersonDto);
+		final var transaction = transactionMapper.mapDtoToEntity(transactionDto);
+		final var person = personMapper.mapDtoToEntity(currentPersonDto);
 
 		log.debug("Обновление транзакции с ID: '{}' пользователя с ID: '{}'",
 				  transaction.getTransactionId(),
@@ -181,7 +181,7 @@ public class TransactionServiceImpl implements TransactionService {
 		try {
 			transactionRepository.save(transactionUpdate);
 			log.info("Транзакция с ID '{}' успешно обновлена", transactionUpdate.getTransactionId());
-			return Optional.of(transactionMapper.mapModelToDto(transactionUpdate));
+			return Optional.of(transactionMapper.mapEntityToDto(transactionUpdate));
 		} catch (RuntimeException e) {
 			log.error("Ошибка при обновлении транзакции по ID '{}': '{}'",
 					  transactionUpdate.getTransactionId(),
@@ -193,8 +193,8 @@ public class TransactionServiceImpl implements TransactionService {
 	@Transactional
 	@Override
 	public void delete(TransactionDto transactionDto, PersonDto currentPersonDto) {
-		final var transaction = transactionMapper.mapDtoToModelLight(transactionDto);
-		final var person = personMapper.mapDtoToModel(currentPersonDto);
+		final var transaction = transactionMapper.mapDtoToEntityLight(transactionDto);
+		final var person = personMapper.mapDtoToEntity(currentPersonDto);
 
 		log.debug("Удаление транзакции с ID: '{}' пользователя с ID: '{}'",
 				  transaction.getTransactionId(), person.getPersonId());

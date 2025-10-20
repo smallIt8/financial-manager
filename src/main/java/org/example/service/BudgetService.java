@@ -1,8 +1,8 @@
 package org.example.service;
 
-import org.example.dto.BudgetDto;
-import org.example.dto.PersonDto;
-import org.example.model.Budget;
+import org.example.model.dto.BudgetDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Budget;
 
 import java.util.UUID;
 

@@ -7,10 +7,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.FamilyDto;
-import org.example.dto.PersonDto;
 import org.example.mapper.FamilyMapper;
-import org.example.model.Family;
+import org.example.model.dto.FamilyDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Family;
 import org.example.service.FamilyService;
 import org.example.util.ValidationDtoUtil;
 
@@ -80,7 +80,7 @@ public class FamilyServlet extends HttpServlet {
 				} else {
 					Optional<Family> familyOpt = familyService.findById(familyId, currentPersonId);
 					if (familyOpt.isPresent()) {
-						req.setAttribute("family", familyMapper.mapModelToDto(familyOpt.get()));
+						req.setAttribute("family", familyMapper.mapEntityToDto(familyOpt.get()));
 					} else {
 						log.warn("Семейная группа для обновления с ID '{}' не найдена для пользователя '{}'", familyId, currentPersonId);
 						resp.sendRedirect(req.getContextPath() + "/family");
@@ -103,7 +103,7 @@ public class FamilyServlet extends HttpServlet {
 				Optional<Family> familyOpt = familyService.findById(familyId, currentPersonId);
 
 				if (familyOpt.isPresent()) {
-					FamilyDto familyDto = familyMapper.mapModelToDto(familyOpt.get());
+					FamilyDto familyDto = familyMapper.mapEntityToDto(familyOpt.get());
 
 					req.setAttribute("family", familyDto);
 					req.setAttribute("action", "delete-family");

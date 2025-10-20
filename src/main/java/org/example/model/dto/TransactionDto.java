@@ -1,11 +1,15 @@
-package org.example.dto;
+package org.example.model.dto;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.example.model.TransactionType;
+import org.example.model.entity.TransactionType;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

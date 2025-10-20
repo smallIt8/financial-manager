@@ -3,9 +3,8 @@ package org.example.helper.servlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.experimental.UtilityClass;
-
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.PersonDto;
+import org.example.model.dto.PersonDto;
 
 import java.io.IOException;
 

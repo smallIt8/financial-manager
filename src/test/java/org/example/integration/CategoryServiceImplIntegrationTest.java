@@ -2,11 +2,11 @@ package org.example.integration;
 
 import lombok.RequiredArgsConstructor;
 import org.example.annotation.IT;
-import org.example.dto.CategoryDto;
-import org.example.dto.PersonDto;
-import org.example.model.Category;
-import org.example.model.CategoryType;
-import org.example.model.Person;
+import org.example.model.dto.CategoryDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Category;
+import org.example.model.entity.CategoryType;
+import org.example.model.entity.Person;
 import org.example.repository.CategoryRepository;
 import org.example.service.CategoryServiceImpl;
 import org.junit.jupiter.api.DisplayName;

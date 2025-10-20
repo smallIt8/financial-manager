@@ -2,9 +2,9 @@ package org.example.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.PersonDto;
 import org.example.mapper.PersonMapper;
-import org.example.model.Person;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Person;
 import org.example.repository.PersonRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,18 +30,18 @@ public class PersonServiceImpl implements PersonService {
 	@Override
 	public Optional<PersonDto> getPersonByUserName(PersonDto personDto) {
 		log.debug("Авторизация пользователя");
-		final var personModel = personMapper.mapDtoToModel(personDto);
+		final var personEntity = personMapper.mapDtoToEntity(personDto);
 
-		Optional<Person> personOpt = personRepository.findByUserName(personModel.getUserName().toLowerCase());
+		Optional<Person> personOpt = personRepository.findByUserName(personEntity.getUserName().toLowerCase());
 
 		if (personOpt.isPresent()) {
 			var person = personOpt.get();
-			if (checkPassword(personModel.getPassword(), person.getPassword())) {
-				log.info("Пользователь '{}' успешно вошёл в систему", personModel.getUserName());
-				return Optional.of(personMapper.mapModelToDto(person));
+			if (checkPassword(personEntity.getPassword(), person.getPassword())) {
+				log.info("Пользователь '{}' успешно вошёл в систему", personEntity.getUserName());
+				return Optional.of(personMapper.mapEntityToDto(person));
 			}
 		}
-		log.warn("Ошибка входа пользователя '{}' - неверное имя пользователя или пароль", personModel.getUserName());
+		log.warn("Ошибка входа пользователя '{}' - неверное имя пользователя или пароль", personEntity.getUserName());
 		throw new IllegalArgumentException(ERROR_ENTER_USER_NAME_OR_PASSWORD_MESSAGE);
 	}
 
@@ -49,7 +49,7 @@ public class PersonServiceImpl implements PersonService {
 	@Override
 	public void save(PersonDto personDto) {
 		log.debug("Регистрация нового пользователя");
-		final var person = personMapper.mapDtoToModel(personDto);
+		final var person = personMapper.mapDtoToEntity(personDto);
 
 		var userName = validateUserName(person.getUserName());
 		var password = validatePassword(person.getPassword());
@@ -163,7 +163,7 @@ public class PersonServiceImpl implements PersonService {
 	@Transactional
 	@Override
 	public Optional<PersonDto> update(PersonDto currentPersonDto) {
-		final var person = personMapper.mapDtoToModel(currentPersonDto);
+		final var person = personMapper.mapDtoToEntity(currentPersonDto);
 
 		log.debug("Обновление данных текущего пользователя по ID: '{}'", person.getPersonId());
 		var personUpdate = findById(
@@ -185,7 +185,7 @@ public class PersonServiceImpl implements PersonService {
 		try {
 			personRepository.save(personUpdate);
 			log.info("Данные текущего пользователя по ID '{}' успешно обновлены", personUpdate.getPersonId());
-			return Optional.of(personMapper.mapModelToDto(personUpdate));
+			return Optional.of(personMapper.mapEntityToDto(personUpdate));
 		} catch (RuntimeException e) {
 			log.error("Ошибка при обновлении данных текущего пользователя по ID '{}': '{}'",
 					  personUpdate.getPersonId(),
@@ -224,7 +224,7 @@ public class PersonServiceImpl implements PersonService {
 	@Transactional
 	@Override
 	public Optional<PersonDto> updatePassword(PersonDto currentPersonDto) {
-		final var person = personMapper.mapDtoToModel(currentPersonDto);
+		final var person = personMapper.mapDtoToEntity(currentPersonDto);
 
 		log.debug("Обновление пароля текущего пользователя по ID: '{}'", person.getPersonId());
 		var personUpdatePassword = findById(person.getPersonId()).orElseThrow(() -> {
@@ -240,7 +240,7 @@ public class PersonServiceImpl implements PersonService {
 		try {
 			personRepository.save(personUpdatePassword);
 			log.info("Пароль текущего пользователя по ID '{}' успешно обновлен", personUpdatePassword.getPersonId());
-			return Optional.of(personMapper.mapModelToDto(personUpdatePassword));
+			return Optional.of(personMapper.mapEntityToDto(personUpdatePassword));
 		} catch (RuntimeException e) {
 			log.error("Ошибка при обновлении пароля текущего пользователя по ID '{}': '{}'",
 					  personUpdatePassword.getPersonId(),
@@ -252,7 +252,7 @@ public class PersonServiceImpl implements PersonService {
 	@Transactional
 	@Override
 	public void delete(PersonDto currentPersonDto) {
-		final var person = personMapper.mapDtoToModel(currentPersonDto);
+		final var person = personMapper.mapDtoToEntity(currentPersonDto);
 
 		log.debug("Удаление текущего пользователя с ID: '{}'", person.getPersonId());
 		var personToDelete = findById(person.getPersonId()).orElseThrow(() -> {

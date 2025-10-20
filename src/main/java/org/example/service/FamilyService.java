@@ -1,8 +1,8 @@
 package org.example.service;
 
-import org.example.dto.FamilyDto;
-import org.example.dto.PersonDto;
-import org.example.model.Family;
+import org.example.model.dto.FamilyDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Family;
 
 import java.util.List;
 import java.util.UUID;

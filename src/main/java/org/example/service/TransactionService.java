@@ -1,8 +1,8 @@
 package org.example.service;
 
-import org.example.dto.PersonDto;
-import org.example.dto.TransactionDto;
-import org.example.model.Transaction;
+import org.example.model.dto.PersonDto;
+import org.example.model.dto.TransactionDto;
+import org.example.model.entity.Transaction;
 
 import java.util.List;
 import java.util.Map;

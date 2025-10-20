@@ -7,10 +7,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.FinancialGoalDto;
-import org.example.dto.PersonDto;
 import org.example.mapper.FinancialGoalMapper;
-import org.example.model.FinancialGoal;
+import org.example.model.dto.FinancialGoalDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.FinancialGoal;
 import org.example.service.FinancialGoalService;
 import org.example.util.ValidationDtoUtil;
 
@@ -82,7 +82,7 @@ public class FinancialGoalServlet extends HttpServlet {
 				} else {
 					Optional<FinancialGoal> financialGoalOpt = financialGoalService.findById(financialGoalId, currentPersonId);
 					if (financialGoalOpt.isPresent()) {
-						req.setAttribute("financialGoal", financialGoalMapper.mapModelToDto(financialGoalOpt.get()));
+						req.setAttribute("financialGoal", financialGoalMapper.mapEntityToDto(financialGoalOpt.get()));
 					} else {
 						log.warn("Долгосрочная финансовая цель для обновления с ID '{}' не найдена для пользователя '{}'",
 								 financialGoalId, currentPersonId);
@@ -107,7 +107,7 @@ public class FinancialGoalServlet extends HttpServlet {
 				Optional<FinancialGoal> financialGoalOpt = financialGoalService.findById(financialGoalId, currentPersonId);
 
 				if (financialGoalOpt.isPresent()) {
-					FinancialGoalDto financialGoalDto = financialGoalMapper.mapModelToDto(financialGoalOpt.get());
+					FinancialGoalDto financialGoalDto = financialGoalMapper.mapEntityToDto(financialGoalOpt.get());
 
 					req.setAttribute("financialGoal", financialGoalDto);
 					req.setAttribute("action", "delete-financial-goal");

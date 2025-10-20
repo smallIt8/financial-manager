@@ -1,6 +1,6 @@
 package org.example.repository;
 
-import org.example.model.FinancialGoal;
+import org.example.model.entity.FinancialGoal;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

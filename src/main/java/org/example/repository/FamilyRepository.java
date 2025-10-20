@@ -1,6 +1,6 @@
 package org.example.repository;
 
-import org.example.model.Family;
+import org.example.model.entity.Family;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

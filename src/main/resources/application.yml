@@ -19,7 +19,7 @@ spring:
   liquibase:
     change-log: db/db.changelog-master.xml
   profiles:
-    active: application
+    active: dev
 
 server:
   port: 8080

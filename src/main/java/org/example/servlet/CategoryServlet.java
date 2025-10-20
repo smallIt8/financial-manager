@@ -7,11 +7,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.CategoryDto;
-import org.example.dto.PersonDto;
 import org.example.mapper.CategoryMapper;
-import org.example.model.Category;
-import org.example.model.CategoryType;
+import org.example.model.dto.CategoryDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Category;
+import org.example.model.entity.CategoryType;
 import org.example.service.CategoryService;
 import org.example.util.ValidationDtoUtil;
 
@@ -102,7 +102,7 @@ public class CategoryServlet extends HttpServlet {
 				} else {
 					Optional<Category> categoryOpt = categoryService.findById(categoryId, currentPersonId);
 					if (categoryOpt.isPresent()) {
-						req.setAttribute("category", categoryMapper.mapModelToDto(categoryOpt.get()));
+						req.setAttribute("category", categoryMapper.mapEntityToDto(categoryOpt.get()));
 					} else {
 						log.warn("Категория для обновления с ID '{}' не найдена для пользователя '{}'",
 								 categoryId,
@@ -128,7 +128,7 @@ public class CategoryServlet extends HttpServlet {
 				Optional<Category> categoryOpt = categoryService.findById(categoryId, currentPersonId);
 
 				if (categoryOpt.isPresent()) {
-					CategoryDto categoryDto = categoryMapper.mapModelToDto(categoryOpt.get());
+					CategoryDto categoryDto = categoryMapper.mapEntityToDto(categoryOpt.get());
 
 					req.setAttribute("category", categoryDto);
 					req.setAttribute("action", "delete-category");

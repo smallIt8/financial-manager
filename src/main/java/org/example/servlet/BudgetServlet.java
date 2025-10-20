@@ -7,11 +7,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.BudgetDto;
-import org.example.dto.CategoryDto;
-import org.example.dto.PersonDto;
 import org.example.mapper.BudgetMapper;
-import org.example.model.Budget;
+import org.example.model.dto.BudgetDto;
+import org.example.model.dto.CategoryDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Budget;
 import org.example.service.BudgetService;
 import org.example.util.ValidationDtoUtil;
 
@@ -95,7 +95,7 @@ public class BudgetServlet extends HttpServlet {
 				} else {
 					Optional<Budget> budgetOpt = budgetService.findById(budgetId, currentPersonId);
 					if (budgetOpt.isPresent()) {
-						req.setAttribute("budget", budgetMapper.mapModelToDto(budgetOpt.get()));
+						req.setAttribute("budget", budgetMapper.mapEntityToDto(budgetOpt.get()));
 					} else {
 						log.warn("Бюджет для обновления с ID '{}' не найдена для пользователя '{}'",
 								 budgetId,
@@ -131,7 +131,7 @@ public class BudgetServlet extends HttpServlet {
 				Optional<Budget> budgetOpt = budgetService.findById(budgetId, currentPersonId);
 
 				if (budgetOpt.isPresent()) {
-					BudgetDto budgetDto = budgetMapper.mapModelToDto(budgetOpt.get());
+					BudgetDto budgetDto = budgetMapper.mapEntityToDto(budgetOpt.get());
 
 					req.setAttribute("budget", budgetDto);
 					req.setAttribute("action", "delete-budget");

@@ -3,7 +3,7 @@ package org.example.util;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.experimental.UtilityClass;
-import org.example.dto.PersonDto;
+import org.example.model.dto.PersonDto;
 
 import java.io.IOException;
 

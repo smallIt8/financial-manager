@@ -1,7 +1,7 @@
 package org.example.service;
 
-import org.example.dto.PersonDto;
-import org.example.model.Person;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Person;
 
 import java.util.Optional;
 import java.util.UUID;

@@ -2,11 +2,11 @@ package org.example.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.FamilyDto;
-import org.example.dto.PersonDto;
 import org.example.mapper.FamilyMapper;
 import org.example.mapper.PersonMapper;
-import org.example.model.Family;
+import org.example.model.dto.FamilyDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Family;
 import org.example.repository.FamilyRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +34,7 @@ public class FamilyServiceImpl implements FamilyService {
 		log.debug("Создание новой семейной группы пользователя с ID: '{}'", familyDto.getCreatorDto().getPersonId());
 		var inputFamily = buildFamily(familyDto);
 
-		final var family = familyMapper.mapDtoToModel(inputFamily);
+		final var family = familyMapper.mapDtoToEntity(inputFamily);
 
 		try {
 			familyRepository.save(family);
@@ -110,7 +110,7 @@ public class FamilyServiceImpl implements FamilyService {
 			log.info("Получено '{}' семейных групп в которые вступил пользователь с ID '{}':",
 					 families.size(),
 					 currentPersonDto.getPersonId());
-			return familyMapper.mapModelToDtoList(families);
+			return familyMapper.mapEntityToDtoList(families);
 		} catch (RuntimeException e) {
 			log.error("Ошибка при получении списка семейных групп в которые вступил пользователь с ID '{}': '{}'",
 					  currentPersonDto.getPersonId(),
@@ -132,7 +132,7 @@ public class FamilyServiceImpl implements FamilyService {
 			log.info("Получено '{}' семейных групп пользователя с ID '{}':",
 					 families.size(),
 					 currentPersonDto.getPersonId());
-			return familyMapper.mapModelToDtoList(families);
+			return familyMapper.mapEntityToDtoList(families);
 		} catch (RuntimeException e) {
 			log.error("Ошибка при получении списка семейных групп пользователя с ID '{}': '{}'",
 					  currentPersonDto.getPersonId(),
@@ -144,8 +144,8 @@ public class FamilyServiceImpl implements FamilyService {
 	@Transactional
 	@Override
 	public Optional<FamilyDto> update(FamilyDto familyDto, PersonDto currentPersonDto) {
-		final var family = familyMapper.mapDtoToModel(familyDto);
-		final var person = personMapper.mapDtoToModel(currentPersonDto);
+		final var family = familyMapper.mapDtoToEntity(familyDto);
+		final var person = personMapper.mapDtoToEntity(currentPersonDto);
 
 		log.debug("Обновление семейной группы с ID: '{}' пользователя с ID: '{}'", family.getFamilyId(), person.getPersonId());
 		var familyUpdate = findById(
@@ -167,7 +167,7 @@ public class FamilyServiceImpl implements FamilyService {
 		try {
 			familyRepository.save(familyUpdate);
 			log.info("Семейная группа с ID '{}' успешно обновлена", familyUpdate.getFamilyId());
-			return Optional.of(familyMapper.mapModelToDto(familyUpdate));
+			return Optional.of(familyMapper.mapEntityToDto(familyUpdate));
 		} catch (RuntimeException e) {
 			log.error("Ошибка при обновлении семейной группы по ID '{}': '{}'",
 					  familyUpdate.getFamilyId(),
@@ -179,8 +179,8 @@ public class FamilyServiceImpl implements FamilyService {
 	@Transactional
 	@Override
 	public void delete(FamilyDto familyDto, PersonDto currentPersonDto) {
-		final var family = familyMapper.mapDtoToModelLight(familyDto);
-		final var person = personMapper.mapDtoToModel(currentPersonDto);
+		final var family = familyMapper.mapDtoToEntityLight(familyDto);
+		final var person = personMapper.mapDtoToEntity(currentPersonDto);
 
 		log.debug("Удаление семейной группы с ID: '{}' пользователя с ID: '{}'",
 				  family.getFamilyId(),

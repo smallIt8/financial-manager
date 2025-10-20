@@ -1,13 +1,13 @@
 package org.example.service;
 
 import org.example.annotation.QA;
-import org.example.dto.CategoryDto;
-import org.example.dto.PersonDto;
 import org.example.mapper.CategoryMapper;
 import org.example.mapper.PersonMapper;
-import org.example.model.Category;
-import org.example.model.CategoryType;
-import org.example.model.Person;
+import org.example.model.dto.CategoryDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Category;
+import org.example.model.entity.CategoryType;
+import org.example.model.entity.Person;
 import org.example.repository.CategoryRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -77,7 +77,7 @@ class CategoryServiceImplTest {
 		@Test
 		@DisplayName("Should save category successful")
 		void saveShouldThrowSuccessful() {
-			when(categoryMapper.mapDtoToModel(any(CategoryDto.class))).thenReturn(PRODUCTS);
+			when(categoryMapper.mapDtoToEntity(any(CategoryDto.class))).thenReturn(PRODUCTS);
 
 			categoryServiceImpl.save(PRODUCTS_DTO);
 			verify(categoryRepository).save(PRODUCTS);
@@ -86,7 +86,7 @@ class CategoryServiceImplTest {
 		@Test
 		@DisplayName("Should throw error when database save fails")
 		void saveShouldThrowErrorDB() {
-			when(categoryMapper.mapDtoToModel(any(CategoryDto.class))).thenReturn(PRODUCTS);
+			when(categoryMapper.mapDtoToEntity(any(CategoryDto.class))).thenReturn(PRODUCTS);
 			when(categoryRepository.save(PRODUCTS)).thenThrow(new RuntimeException("Date base error"));
 
 			assertThatThrownBy(() -> categoryServiceImpl.save(PRODUCTS_DTO))
@@ -165,7 +165,7 @@ class CategoryServiceImplTest {
 		void findAllSuccessful() {
 			var categories = List.of(PRODUCTS, ENTERTAINMENT);
 			when(categoryRepository.findAllByCreatorPersonId(ILIYA.getPersonId())).thenReturn(categories);
-			when(categoryMapper.mapModelToDtoList(categories)).thenReturn(List.of(PRODUCTS_DTO, ENTERTAINMENT_DTO));
+			when(categoryMapper.mapEntityToDtoList(categories)).thenReturn(List.of(PRODUCTS_DTO, ENTERTAINMENT_DTO));
 
 			var result = categoryServiceImpl.findAll(ILIYA_DTO);
 
@@ -207,10 +207,10 @@ class CategoryServiceImplTest {
 		@Test
 		@DisplayName("Should update category successfully")
 		void updateSuccessful() {
-			when(categoryMapper.mapDtoToModel(PRODUCTS_DTO)).thenReturn(PRODUCTS);
-			when(personMapper.mapDtoToModel(ILIYA_DTO)).thenReturn(ILIYA);
+			when(categoryMapper.mapDtoToEntity(PRODUCTS_DTO)).thenReturn(PRODUCTS);
+			when(personMapper.mapDtoToEntity(ILIYA_DTO)).thenReturn(ILIYA);
 			when(categoryRepository.findById(PRODUCTS.getCategoryId())).thenReturn(Optional.of(PRODUCTS));
-			when(categoryMapper.mapModelToDto(any(Category.class))).thenReturn(PRODUCTS_DTO);
+			when(categoryMapper.mapEntityToDto(any(Category.class))).thenReturn(PRODUCTS_DTO);
 
 			var result = categoryServiceImpl.update(PRODUCTS_DTO, ILIYA_DTO);
 
@@ -221,8 +221,8 @@ class CategoryServiceImplTest {
 		@Test
 		@DisplayName("Should throw warn if category to update is not found")
 		void updateShouldThrowWarnNotFound() {
-			when(categoryMapper.mapDtoToModel(PRODUCTS_DTO)).thenReturn(PRODUCTS);
-			when(personMapper.mapDtoToModel(ILIYA_DTO)).thenReturn(ILIYA);
+			when(categoryMapper.mapDtoToEntity(PRODUCTS_DTO)).thenReturn(PRODUCTS);
+			when(personMapper.mapDtoToEntity(ILIYA_DTO)).thenReturn(ILIYA);
 			doReturn(Optional.empty())
 					.when(categoryServiceImpl)
 					.findById(PRODUCTS.getCategoryId(), ILIYA_DTO.getPersonId());
@@ -236,8 +236,8 @@ class CategoryServiceImplTest {
 		@Test
 		@DisplayName("Should throw error when database update fails")
 		void updateShouldThrowErrorDB() {
-			when(categoryMapper.mapDtoToModel(PRODUCTS_DTO)).thenReturn(PRODUCTS);
-			when(personMapper.mapDtoToModel(ILIYA_DTO)).thenReturn(ILIYA);
+			when(categoryMapper.mapDtoToEntity(PRODUCTS_DTO)).thenReturn(PRODUCTS);
+			when(personMapper.mapDtoToEntity(ILIYA_DTO)).thenReturn(ILIYA);
 			when(categoryRepository.findById(PRODUCTS.getCategoryId())).thenReturn(Optional.of(PRODUCTS));
 			when(categoryRepository.save(PRODUCTS)).thenThrow(new RuntimeException("Date base error"));
 
@@ -256,8 +256,8 @@ class CategoryServiceImplTest {
 		@Test
 		@DisplayName("Should delete category successfully")
 		void deleteSuccessful() {
-			when(categoryMapper.mapDtoToModelLight(PRODUCTS_DTO)).thenReturn(PRODUCTS);
-			when(personMapper.mapDtoToModel(ILIYA_DTO)).thenReturn(ILIYA);
+			when(categoryMapper.mapDtoToEntityLight(PRODUCTS_DTO)).thenReturn(PRODUCTS);
+			when(personMapper.mapDtoToEntity(ILIYA_DTO)).thenReturn(ILIYA);
 			when(categoryRepository.findById(PRODUCTS.getCategoryId())).thenReturn(Optional.of(PRODUCTS));
 
 			categoryServiceImpl.delete(PRODUCTS_DTO, ILIYA_DTO);
@@ -268,8 +268,8 @@ class CategoryServiceImplTest {
 		@Test
 		@DisplayName("Should throw warn if category to delete is not found")
 		void deleteShouldThrowWarnNotFound() {
-			when(categoryMapper.mapDtoToModelLight(PRODUCTS_DTO)).thenReturn(PRODUCTS);
-			when(personMapper.mapDtoToModel(ILIYA_DTO)).thenReturn(ILIYA);
+			when(categoryMapper.mapDtoToEntityLight(PRODUCTS_DTO)).thenReturn(PRODUCTS);
+			when(personMapper.mapDtoToEntity(ILIYA_DTO)).thenReturn(ILIYA);
 			doReturn(Optional.empty())
 					.when(categoryServiceImpl)
 					.findById(PRODUCTS.getCategoryId(), ILIYA_DTO.getPersonId());
@@ -283,8 +283,8 @@ class CategoryServiceImplTest {
 		@Test
 		@DisplayName("Should throw error when database delete fails")
 		void deleteShouldThrowErrorDB() {
-			when(categoryMapper.mapDtoToModelLight(PRODUCTS_DTO)).thenReturn(PRODUCTS);
-			when(personMapper.mapDtoToModel(ILIYA_DTO)).thenReturn(ILIYA);
+			when(categoryMapper.mapDtoToEntityLight(PRODUCTS_DTO)).thenReturn(PRODUCTS);
+			when(personMapper.mapDtoToEntity(ILIYA_DTO)).thenReturn(ILIYA);
 			when(categoryRepository.findById(PRODUCTS.getCategoryId())).thenReturn(Optional.of(PRODUCTS));
 			doThrow(new RuntimeException("Date base error")).when(categoryRepository).delete(PRODUCTS);
 

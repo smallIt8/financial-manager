@@ -2,11 +2,11 @@ package org.example.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.FinancialGoalDto;
-import org.example.dto.PersonDto;
 import org.example.mapper.FinancialGoalMapper;
 import org.example.mapper.PersonMapper;
-import org.example.model.FinancialGoal;
+import org.example.model.dto.FinancialGoalDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.FinancialGoal;
 import org.example.repository.FinancialGoalRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +35,7 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 		log.debug("Добавление новой долгосрочной финансовой цели пользователя с ID: '{}'", financialGoalDto.getCreatorDto().getPersonId());
 		var inputFinancialGoal = buildFinancialGoal(financialGoalDto);
 
-		final var financialGoal = financialGoalMapper.mapDtoToModel(inputFinancialGoal);
+		final var financialGoal = financialGoalMapper.mapDtoToEntity(inputFinancialGoal);
 		log.debug("Создана подготовленная модель добавляемой долгосрочной финансовой цели '{}' пользователя: '{}'",
 				  financialGoal.getFinancialGoalName(),
 				  financialGoal.getCreator().getPersonId());
@@ -105,7 +105,7 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 			log.info("Получено '{}' долгосрочных финансовых целей пользователя с ID '{}':",
 					 financialGoals.size(),
 					 currentPersonDto.getPersonId());
-			return financialGoalMapper.mapModelToDtoList(financialGoals);
+			return financialGoalMapper.mapEntityToDtoList(financialGoals);
 		} catch (RuntimeException e) {
 			log.error("Ошибка при получении списка долгосрочных финансовых целей пользователя '{}': '{}'",
 					  currentPersonDto.getPersonId(),
@@ -117,8 +117,8 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 	@Transactional
 	@Override
 	public Optional<FinancialGoalDto> update(FinancialGoalDto financialGoalDto, PersonDto currentPersonDto) {
-		final var financialGoal = financialGoalMapper.mapDtoToModel(financialGoalDto);
-		final var person = personMapper.mapDtoToModel(currentPersonDto);
+		final var financialGoal = financialGoalMapper.mapDtoToEntity(financialGoalDto);
+		final var person = personMapper.mapDtoToEntity(currentPersonDto);
 
 		log.debug("Обновление долгосрочной финансовой цели с ID: '{}' пользователя с ID: '{}'",
 				  financialGoal.getFinancialGoalId(),
@@ -145,7 +145,7 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 		try {
 			financialGoalRepository.save(financialGoalUpdate);
 			log.info("Долгосрочная финансовая цель с ID '{}' успешно обновлена", financialGoalUpdate.getFinancialGoalId());
-			return Optional.of(financialGoalMapper.mapModelToDto(financialGoalUpdate));
+			return Optional.of(financialGoalMapper.mapEntityToDto(financialGoalUpdate));
 		} catch (RuntimeException e) {
 			log.error("Ошибка при обновлении долгосрочной финансовой цели по ID '{}': '{}'",
 					  financialGoalUpdate.getFinancialGoalId(),
@@ -157,8 +157,8 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 	@Transactional
 	@Override
 	public void delete(FinancialGoalDto financialGoalDto, PersonDto currentPersonDto) {
-		final var financialGoal = financialGoalMapper.mapDtoToModelLight(financialGoalDto);
-		final var person = personMapper.mapDtoToModel(currentPersonDto);
+		final var financialGoal = financialGoalMapper.mapDtoToEntityLight(financialGoalDto);
+		final var person = personMapper.mapDtoToEntity(currentPersonDto);
 
 		log.debug("Удаление долгосрочной финансовой цели с ID: '{}' пользователя с ID: '{}'",
 				  financialGoal.getFinancialGoalId(),

@@ -1,12 +1,12 @@
 package org.example.validator;
 
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.BudgetDto;
-import org.example.dto.CategoryDto;
-import org.example.model.CategoryType;
+import org.example.model.dto.BudgetDto;
+import org.example.model.dto.CategoryDto;
+import org.example.model.entity.CategoryType;
 import org.springframework.stereotype.Component;
 
-import static org.example.util.constant.ErrorMessageConstant.*;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_SELECT_BUDGET_CATEGORY_NOT_INCOME_MESSAGE;
 
 @Slf4j
 @Component

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 
 @Component
-@Profile("application")
+@Profile("dev")
 public class BrowserLauncherRunner implements ApplicationRunner {
 
 	@Value("${server.port}")

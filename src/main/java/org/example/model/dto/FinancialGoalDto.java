@@ -1,4 +1,4 @@
-package org.example.dto;
+package org.example.model.dto;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.FutureOrPresent;

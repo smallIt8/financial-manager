@@ -1,6 +1,6 @@
 package org.example.repository;
 
-import org.example.model.Transaction;
+import org.example.model.entity.Transaction;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

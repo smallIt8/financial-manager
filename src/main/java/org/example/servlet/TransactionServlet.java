@@ -7,12 +7,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.CategoryDto;
-import org.example.dto.PersonDto;
-import org.example.dto.TransactionDto;
 import org.example.mapper.TransactionMapper;
-import org.example.model.Transaction;
-import org.example.model.TransactionType;
+import org.example.model.dto.CategoryDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.dto.TransactionDto;
+import org.example.model.entity.Transaction;
+import org.example.model.entity.TransactionType;
 import org.example.service.TransactionService;
 import org.example.util.ValidationDtoUtil;
 
@@ -97,7 +97,7 @@ public class TransactionServlet extends HttpServlet {
 				} else {
 					Optional<Transaction> transactionOpt = transactionService.findById(transactionId, currentPersonId);
 					if (transactionOpt.isPresent()) {
-						transactionDto = transactionMapper.mapModelToDto(transactionOpt.get());
+						transactionDto = transactionMapper.mapEntityToDto(transactionOpt.get());
 
 						var type = req.getParameter("type");
 						if (type != null) transactionDto.setType(TransactionType.valueOf(type));
@@ -134,7 +134,7 @@ public class TransactionServlet extends HttpServlet {
 				Optional<Transaction> transactionOpt = transactionService.findById(transactionId, currentPersonId);
 
 				if (transactionOpt.isPresent()) {
-					TransactionDto transactionDto = transactionMapper.mapModelToDto(transactionOpt.get());
+					TransactionDto transactionDto = transactionMapper.mapEntityToDto(transactionOpt.get());
 
 					req.setAttribute("transaction", transactionDto);
 					req.setAttribute("action", "delete-transact");

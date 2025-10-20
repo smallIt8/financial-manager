@@ -1,8 +1,8 @@
 package org.example.mapper;
 
 import lombok.RequiredArgsConstructor;
-import org.example.dto.BudgetDto;
-import org.example.model.Budget;
+import org.example.model.dto.BudgetDto;
+import org.example.model.entity.Budget;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -14,35 +14,35 @@ public class BudgetMapper {
 	private final CategoryMapper categoryMapper;
 	private final PersonMapper personMapper;
 
-	public List<BudgetDto> mapModelToDtoList(List<Budget> budgets) {
+	public List<BudgetDto> mapEntityToDtoList(List<Budget> budgets) {
 		return budgets.stream()
-				.map(this::mapModelToDto)
+				.map(this::mapEntityToDto)
 				.toList();
 	}
 
-	public BudgetDto mapModelToDto(Budget budget) {
+	public BudgetDto mapEntityToDto(Budget budget) {
 		return BudgetDto.builder()
 				.budgetId(budget.getBudgetId())
 				.budgetName(budget.getBudgetName())
-				.categoryDto(categoryMapper.mapModelToDtoLight(budget.getCategory()))
+				.categoryDto(categoryMapper.mapEntityToDtoLight(budget.getCategory()))
 				.limit(budget.getLimit())
 				.period(budget.getPeriod())
-				.creatorDto(personMapper.mapModelToDtoLight(budget.getCreator()))
+				.creatorDto(personMapper.mapEntityToDtoLight(budget.getCreator()))
 				.build();
 	}
 
-	public Budget mapDtoToModel(BudgetDto budgetDto) {
+	public Budget mapDtoToEntity(BudgetDto budgetDto) {
 		return Budget.builder()
 				.budgetId(budgetDto.getBudgetId())
 				.budgetName(budgetDto.getBudgetName())
-				.category(categoryMapper.mapDtoToModelLight(budgetDto.getCategoryDto()))
+				.category(categoryMapper.mapDtoToEntityLight(budgetDto.getCategoryDto()))
 				.limit(budgetDto.getLimit())
 				.period(budgetDto.getPeriod())
-				.creator(personMapper.mapDtoToModelLight(budgetDto.getCreatorDto()))
+				.creator(personMapper.mapDtoToEntityLight(budgetDto.getCreatorDto()))
 				.build();
 	}
 
-	public Budget mapDtoToModelLight(BudgetDto budgetDto) {
+	public Budget mapDtoToEntityLight(BudgetDto budgetDto) {
 		return Budget.builder()
 				.budgetId(budgetDto.getBudgetId())
 				.build();

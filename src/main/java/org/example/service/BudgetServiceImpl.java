@@ -2,11 +2,11 @@ package org.example.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.dto.BudgetDto;
-import org.example.dto.PersonDto;
 import org.example.mapper.BudgetMapper;
 import org.example.mapper.PersonMapper;
-import org.example.model.Budget;
+import org.example.model.dto.BudgetDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Budget;
 import org.example.repository.BudgetRepository;
 import org.example.validator.Validator;
 import org.springframework.stereotype.Service;
@@ -37,7 +37,7 @@ public class BudgetServiceImpl implements BudgetService {
 		log.debug("Установление нового бюджета пользователя с ID: '{}'", budgetDto.getCreatorDto().getPersonId());
 		var inputBudget = buildBudget(budgetDto);
 
-		final var budget = budgetMapper.mapDtoToModel(inputBudget);
+		final var budget = budgetMapper.mapDtoToEntity(inputBudget);
 		log.debug("Создана подготовленная модель устанавливаемого бюджета '{}' пользователя: '{}' на категорию '{}'",
 				  budget.getBudgetName(),
 				  budget.getCreator().getPersonId(),
@@ -106,7 +106,7 @@ public class BudgetServiceImpl implements BudgetService {
 				throw new IllegalArgumentException(EMPTY_LIST_BUDGET_BY_PERSON_MESSAGE);
 			}
 			log.info("Получено '{}' бюджетов пользователя с ID '{}':", budgets.size(), currentPersonDto.getPersonId());
-			return budgetMapper.mapModelToDtoList(budgets);
+			return budgetMapper.mapEntityToDtoList(budgets);
 		} catch (RuntimeException e) {
 			log.error("Ошибка при получении списка бюджетов пользователя '{}': '{}'",
 					  currentPersonDto.getPersonId(),
@@ -118,8 +118,8 @@ public class BudgetServiceImpl implements BudgetService {
 	@Transactional
 	@Override
 	public Optional<BudgetDto> update(BudgetDto budgetDto, PersonDto currentPersonDto) {
-		final var budget = budgetMapper.mapDtoToModel(budgetDto);
-		final var person = personMapper.mapDtoToModel(currentPersonDto);
+		final var budget = budgetMapper.mapDtoToEntity(budgetDto);
+		final var person = personMapper.mapDtoToEntity(currentPersonDto);
 
 		log.debug("Обновление бюджета с ID: '{}' пользователя с ID: '{}'", budget.getBudgetId(), person.getPersonId());
 		var budgetUpdate = findById(
@@ -145,7 +145,7 @@ public class BudgetServiceImpl implements BudgetService {
 		try {
 			budgetRepository.save(budgetUpdate);
 			log.info("Бюджет с ID '{}' успешно обновлен", budgetUpdate.getBudgetId());
-			return Optional.of(budgetMapper.mapModelToDto(budgetUpdate));
+			return Optional.of(budgetMapper.mapEntityToDto(budgetUpdate));
 		} catch (RuntimeException e) {
 			log.error("Ошибка при обновлении бюджета по ID '{}': '{}'", budgetUpdate.getBudgetId(), e.getMessage(), e);
 			throw e;
@@ -155,8 +155,8 @@ public class BudgetServiceImpl implements BudgetService {
 	@Transactional
 	@Override
 	public void delete(BudgetDto budgetDto, PersonDto currentPersonDto) {
-		final var budget = budgetMapper.mapDtoToModelLight(budgetDto);
-		final var person = personMapper.mapDtoToModel(currentPersonDto);
+		final var budget = budgetMapper.mapDtoToEntityLight(budgetDto);
+		final var person = personMapper.mapDtoToEntity(currentPersonDto);
 
 		log.debug("Удаление бюджета с ID: '{}' пользователя с ID: '{}'", budget.getBudgetId(), person.getPersonId());
 		var budgetToDelete = findById(
