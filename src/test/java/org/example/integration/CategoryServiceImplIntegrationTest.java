@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @IT
 @Tag("Category")
-@Transactional
+@Transactional //TODO Перенести в IT
 @RequiredArgsConstructor
 public class CategoryServiceImplIntegrationTest {
 
