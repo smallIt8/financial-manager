@@ -5,9 +5,9 @@ import java.util.Optional;
 
 public interface ComponentService<D, E, P, ID> {
 
-	void save(D entityDto);
+	D save(D entityDto);
 
-	Optional<E> findById(ID entityId, ID currentPersonId);
+	E findById(ID entityId, ID currentPersonId);
 
 	List<D> findAll(P currentPersonDto);
 

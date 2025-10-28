@@ -6,8 +6,7 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.31.xsd">
 
-    <include file="classpath:db/changelog/2025-10-14-init-tables.xml"/>
-    <include file="classpath:db/changelog/2025-10-17-inset-data.xml"/>
-    <include file="classpath:db/changelog/V001-2025-10-18-add-check-tables.xml"/>
+    <include file="classpath:db/changelog/V001-2025-10-14-init-tables.xml"/>
+    <include file="classpath:db/changelog/V002-2025-10-17-insert-data.xml"/>
 
 </databaseChangeLog>

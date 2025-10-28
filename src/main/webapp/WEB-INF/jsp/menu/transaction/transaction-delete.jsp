@@ -14,51 +14,56 @@
     <body>
         <div style="text-align: left;">
             <div>
-                <c:if test="${action == 'delete'}">
-                    <h1 style="text-align: center;">Удаление данных транзакции пользователя: <span style="color: blue;">${personName}</span></h1>
-                    <h3>Выберите транзакцию для удаления:</h3>
-                    <c:forEach var="transact" items="${transactions}">
-                        <div class="transaction-box">
-                            <p>${transact.transactionName} | ${transact.type.typeName} | ${transact.categoryDto.categoryName} | ${transact.amount} | ${transact.transactionDate}</p>
-                            <form action="${pageContext.request.contextPath}/transact" method="get" style="display:inline;">
-                                <input type="hidden" name="action" value="delete-transact"/>
-                                <input type="hidden" name="transactionId" value="${transact.transactionId}"/>
-                                <button type="submit">Удалить</button>
+                <c:choose>
+                    <c:when test="${not empty transactions}">
+                        <h1 style="text-align: center;">Удаление данных транзакции пользователя:
+                            <span style="color: blue;">${currentPersonDto.fullName}</span></h1>
+                        <h3>Выберите транзакцию для удаления:</h3>
+                        <c:forEach var="transaction" items="${transactions}">
+                            <div class="transaction-box">
+                                <p>${transaction.transactionName} |
+                                        ${transaction.type.typeName} |
+                                        ${transaction.categoryDto.categoryName} |
+                                        ${transaction.amount} |
+                                        ${transaction.transactionDate}</p>
+                                <form action="${pageContext.request.contextPath}/api/V1/transactions/delete/${transaction.transactionId}"
+                                      method="get" style="display:inline;">
+                                    <button type="submit">Удалить</button>
+                                </form>
+                            </div>
+                        </c:forEach>
+                        <br/>
+                        <br/>
+                        <form action="${pageContext.request.contextPath}/api/V1/transactions" method="get">
+                            <button type="submit">Вернуться назад</button>
+                        </form>
+                        <br/>
+                        <form action="${pageContext.request.contextPath}/api/V1/main-person" method="get">
+                            <button type="submit">Вернуться в главное меню</button>
+                        </form>
+                        <br/>
+                        <form action="${pageContext.request.contextPath}/api/V1/logout" method="get">
+                            <button type="submit">Выйти из системы</button>
+                        </form>
+                    </c:when>
+
+                    <c:otherwise>
+                        <div style="text-align: center;">
+                            <h1>Удаление транзакции: <span style="color: orange;">${transaction.transactionName}</span>
+                                пользователя: <span style="color: blue;">${currentPersonDto.fullName}</span></h1>
+                            <c:if test="${not empty warningMessage}">
+                                <p class="warningMessage">${warningMessage}</p>
+                            </c:if>
+                            <form action="${pageContext.request.contextPath}/api/V1/transactions/delete" method="post">
+                                <input type="hidden" name="transactionId" value="${transaction.transactionId}"/>
+                                <button type="submit" style="background-color: red; color: white;">Удалить</button>
+                            </form>
+                            <form action="${pageContext.request.contextPath}/api/V1/transactions/delete" method="get">
+                                <button type="submit">Отмена</button>
                             </form>
                         </div>
-                    </c:forEach>
-                    <br/>
-                    <br/>
-                    <form action="${pageContext.request.contextPath}/transact" method="get">
-                        <input type="hidden" name="action" value="back"/>
-                        <button type="submit">Вернуться назад</button>
-                    </form>
-                    <br/>
-                    <form action="${pageContext.request.contextPath}/main-person" method="get">
-                        <button type="submit">Вернуться в главное меню</button>
-                    </form>
-                    <br/>
-                    <form action="${pageContext.request.contextPath}/logout" method="get">
-                        <button type="submit">Выйти из системы</button>
-                    </form>
-                </c:if>
-            </div>
-
-            <div style="text-align: center;">
-                <c:if test="${action == 'delete-transact'}">
-                    <h1>Удаление транзакции: <span style="color: orange;">${transaction.transactionName}</span> пользователя: <span style="color: blue;">${personName}</span></h1>
-                    <c:if test="${not empty warningMessage}">
-                        <p class="warningMessage">${warningMessage}</p>
-                    </c:if>
-                <form action="${pageContext.request.contextPath}/transact" method="post">
-                    <input type="hidden" name="action" value="deleted-transact"/>
-                    <input type="hidden" name="transactionId" value="${transaction.transactionId}"/>
-                    <button type="submit" style="background-color: red; color: white;">Удалить</button>
-                </form>
-                <form action="${pageContext.request.contextPath}/transact" method="get">
-                    <button type="submit">Отмена</button>
-                </form>
-                </c:if>
+                    </c:otherwise>
+                </c:choose>
             </div>
         </div>
     </body>

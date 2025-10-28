@@ -8,12 +8,11 @@ import org.example.model.entity.Category;
 import org.example.model.entity.CategoryType;
 import org.example.model.entity.Person;
 import org.example.repository.CategoryRepository;
-import org.example.service.CategoryServiceImpl;
+import org.example.service.impl.CategoryServiceImpl;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -22,7 +21,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @IT
 @Tag("Category")
-@Transactional //TODO Перенести в IT
 @RequiredArgsConstructor
 public class CategoryServiceImplIntegrationTest {
 

@@ -15,35 +15,45 @@ public class FamilyMapper {
 
 	public List<FamilyDto> mapEntityToDtoList(List<Family> families) {
 		return families.stream()
-				.map(this::mapEntityToDto)
-				.toList();
+					   .map(this::mapEntityToDto)
+					   .toList();
 	}
 
 	public FamilyDto mapEntityToDto(Family family) {
 		return FamilyDto.builder()
-				.familyId(family.getFamilyId())
-				.familyName(family.getFamilyName())
-				.creatorDto(personMapper.mapEntityToDtoLight(family.getCreator()))
-				.build();
+						.familyId(family.getFamilyId())
+						.familyName(family.getFamilyName())
+						.creatorDto(personMapper.mapEntityToDto(family.getCreator()))
+						.membersDto(personMapper.mapEntityToDtoList(family.getMembers()))
+						.build();
+	}
+
+	public FamilyDto mapEntityToDtoLight(Family family) {
+		return FamilyDto.builder()
+						.familyId(family.getFamilyId())
+						.familyName(family.getFamilyName())
+						.creatorDto(personMapper.mapEntityToDtoLight(family.getCreator()))
+						.build();
 	}
 
 	public List<Family> mapDtoToEntityList(List<FamilyDto> familiesDto) {
 		return familiesDto.stream()
-				.map(this::mapDtoToEntity)
-				.toList();
+						  .map(this::mapDtoToEntity)
+						  .toList();
 	}
 
 	public Family mapDtoToEntity(FamilyDto familyDto) {
 		return Family.builder()
-				.familyId(familyDto.getFamilyId())
-				.familyName(familyDto.getFamilyName())
-				.creator(personMapper.mapDtoToEntityLight(familyDto.getCreatorDto()))
-				.build();
+					 .familyId(familyDto.getFamilyId())
+					 .familyName(familyDto.getFamilyName())
+					 .creator(personMapper.mapDtoToEntity(familyDto.getCreatorDto()))
+					 .members(personMapper.mapDtoToEntityList(familyDto.getMembersDto()))
+					 .build();
 	}
 
 	public Family mapDtoToEntityLight(FamilyDto familyDto) {
 		return Family.builder()
-				.familyId(familyDto.getFamilyId())
-				.build();
+					 .familyId(familyDto.getFamilyId())
+					 .build();
 	}
 }

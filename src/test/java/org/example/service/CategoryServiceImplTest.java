@@ -9,6 +9,7 @@ import org.example.model.entity.Category;
 import org.example.model.entity.CategoryType;
 import org.example.model.entity.Person;
 import org.example.repository.CategoryRepository;
+import org.example.service.impl.CategoryServiceImpl;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;

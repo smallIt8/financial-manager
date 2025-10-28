@@ -12,9 +12,11 @@ public interface PersonRepository extends JpaRepository<Person, UUID> {
 
 	Optional<Person> findByUserName(String userName);
 
-	boolean existsByUserName(String userName);
+	Optional<Person> findByEmail(String email);
 
-	boolean existsByEmail(String email);
+	boolean existsByUserNameIgnoreCase(String userName);
+
+	boolean existsByEmailIgnoreCase(String email);
 
 	boolean existsByEmailAndPersonIdNot(String email, UUID currentPersonId);
 }

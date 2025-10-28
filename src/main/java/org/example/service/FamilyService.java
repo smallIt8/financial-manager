@@ -9,9 +9,15 @@ import java.util.UUID;
 
 public interface FamilyService extends ComponentService<FamilyDto, Family, PersonDto, UUID> {
 
-	List<FamilyDto> findAllByCreatorFamily(PersonDto currentPersonDto);
+	Family findByIdWithoutOwner(UUID familyId);
 
-	boolean addMember(String email, PersonDto currentPersonDto);
+	List<FamilyDto> findAllFamiliesByCreator(PersonDto currentPersonDto);
 
-	boolean exitFamily(PersonDto currentPersonDto);
+	List<PersonDto> findAllMembersExceptCurrent(FamilyDto familyDto, PersonDto currentPersonDto);
+
+	void  addMember(String email, FamilyDto familyDto, PersonDto currentPersonDto);
+
+	void  removeMember(PersonDto membersDto, FamilyDto familyDto, PersonDto currentPersonDto);
+
+	void exitFamily(FamilyDto familyDto, PersonDto currentPersonDto);
 }

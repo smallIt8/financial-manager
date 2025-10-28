@@ -5,19 +5,16 @@
 <head>
     <title>Добавление бюджета</title>
 </head>
-<body>
-<div style="text-align: left;">
-    <h1 style="text-align: center;">Установить бюджет на категорию:</h1>
-    <div>
-        <c:if test="${action == 'add'}">
-            <form action="${pageContext.request.contextPath}/budget" method="post">
-                <input type="hidden" name="action" value="add-budget"/>
+    <body>
+        <div style="text-align: left;">
+            <h1 style="text-align: center;">Установить бюджет на категорию:</h1>
+            <form action="${pageContext.request.contextPath}/api/V1/budgets/add" method="post">
                 <div>
-                    <label for="name">Имя бюджета:
-                        <input type="text" name="name" id="name" value="${budget.budgetName}" required/>
+                    <label>Имя бюджета:
+                        <input type="text" name="budgetName" value="${budget.budgetName}" required/>
                     </label>
-                    <c:if test="${not empty warn['budgetName']}">
-                        <c:forEach var="mesage" items="${warn['budgetName']}">
+                    <c:if test="${not empty warns['budgetName']}">
+                        <c:forEach var="mesage" items="${warns['budgetName']}">
                             <span style="color: red;">${mesage}</span><br/>
                         </c:forEach>
                     </c:if>
@@ -26,46 +23,49 @@
                 <div>
                     <c:choose>
                         <c:when test="${not empty categories}">
-                            <label for="category">Категория:
-                                <select name="categoryId" id="category" required>
+                            <label>Категория:
+                                <select name="categoryId" required>
                                     <c:forEach var="category" items="${categories}">
-                                        <option value="${category.categoryId}">${category.categoryName}</option>
+                                        <option value="${category.categoryId}"
+                                                <c:if test="${budget.categoryDto.categoryId eq category.categoryId}">selected</c:if>>
+                                            ${category.categoryName}
+                                        </option>
                                     </c:forEach>
                                 </select>
                             </label>
-                            <c:if test="${not empty warn['categoryDto']}">
-                                <c:forEach var="message" items="${warn['categoryDto']}">
+                            <c:if test="${not empty warns['categoryDto']}">
+                                <c:forEach var="message" items="${warns['categoryDto']}">
                                     <span style="color: red;">${message}</span><br/>
                                 </c:forEach>
                             </c:if>
                         </c:when>
+
                         <c:otherwise>
-                            <div style="color: red;">${warningMessage}</div>
+                            <div style="color: red;">${warnMessage}</div>
                         </c:otherwise>
                     </c:choose>
-                    <a href="${pageContext.request.contextPath}/category?action=add&backTo=budget">
+                    <a href="${pageContext.request.contextPath}/api/V1/categories/add">
                         <button type="button">Создать категорию</button>
                     </a>
                 </div>
                 <br/>
                 <div>
-                    <label for="limit">Лимит:
-                        <input type="number" name="limit" id="limit" step="0.01" min="0.01" value="${budget.limit}"
-                               required/>
+                    <label>Лимит:
+                        <input type="number" name="limit" step="0.01" min="0.01" value="${budget.limit}" required/>
                     </label>
-                    <c:if test="${not empty warn['limit']}">
-                        <c:forEach var="message" items="${warn['limit']}">
+                    <c:if test="${not empty warns['limit']}">
+                        <c:forEach var="message" items="${warns['limit']}">
                             <span style="color: red;">${message}</span><br/>
                         </c:forEach>
                     </c:if>
                 </div>
                 <br/>
                 <div>
-                    <label for="period">Период:
-                        <input type="month" name="period" id="period" value="${budget.period}" required/>
+                    <label>Период:
+                        <input type="month" name="period" value="${budget.period}" required/>
                     </label>
-                    <c:if test="${not empty warn['period']}">
-                        <c:forEach var="message" items="${warn['period']}">
+                    <c:if test="${not empty warns['period']}">
+                        <c:forEach var="message" items="${warns['period']}">
                             <span style="color: red;">${message}</span><br/>
                         </c:forEach>
                     </c:if>
@@ -75,11 +75,9 @@
             </form>
             <br/>
             <br/>
-            <form action="${pageContext.request.contextPath}/budget" method="get">
+            <form action="${pageContext.request.contextPath}/api/V1/budgets" method="get">
                 <button type="submit">Отмена</button>
             </form>
-        </c:if>
-    </div>
-</div>
-</body>
+        </div>
+    </body>
 </html>

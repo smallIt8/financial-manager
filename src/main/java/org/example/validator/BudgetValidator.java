@@ -1,27 +1,68 @@
 package org.example.validator;
 
-import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
 import org.example.model.dto.BudgetDto;
 import org.example.model.dto.CategoryDto;
 import org.example.model.entity.CategoryType;
+import org.example.repository.BudgetRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
-import static org.example.util.constant.ErrorMessageConstant.WARNING_SELECT_BUDGET_CATEGORY_NOT_INCOME_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_PERIOD_AND_CATEGORY_AND_CREATOR_NOT_UNIQUE_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_SELECT_CATEGORY_NOT_INCOME_MESSAGE;
 
-@Slf4j
+@RequiredArgsConstructor
 @Component
 public class BudgetValidator implements Validator<BudgetDto> {
 
+	private final BudgetRepository budgetRepository;
+
+	@Transactional(readOnly = true)
 	@Override
 	public void validate(BudgetDto budgetDto) {
-		validateCategoryType(budgetDto.getCategoryDto());
+		if (budgetDto.getBudgetId() == null) {
+			validateCategoryType(budgetDto.getCategoryDto());
+			validateUniquePeriodAndCategoryAndCreator(budgetDto);
+		} else {
+			validateUpdatePeriodAndCategoryAndCreator(budgetDto);
+		}
 	}
 
 	private void validateCategoryType(CategoryDto categoryDto) {
-		if (CategoryType.EXPENSE.equals(categoryDto.getType())) {
-			log.error("Неверный тип категории для бюджета: '{}'", categoryDto.getCategoryName());
-			throw new IllegalArgumentException(WARNING_SELECT_BUDGET_CATEGORY_NOT_INCOME_MESSAGE);
+		if (CategoryType.INCOME.equals(categoryDto.getType())) {
+			throw new IllegalArgumentException(WARNING_BUDGET_SELECT_CATEGORY_NOT_INCOME_MESSAGE);
 		}
-		log.info("Категория бюджета успешно проверена: '{}'", categoryDto.getCategoryName());
+	}
+
+	private void validateUniquePeriodAndCategoryAndCreator(BudgetDto budgetDto) {
+		if (budgetRepository.existsByPeriodAndCategoryCategoryIdAndCreatorPersonId(budgetDto.getPeriod(),
+																				   budgetDto.getCategoryDto()
+																							.getCategoryId(),
+																				   budgetDto.getCreatorDto()
+																							.getPersonId())
+		) {
+			throw new IllegalArgumentException(
+					String.format(WARNING_BUDGET_PERIOD_AND_CATEGORY_AND_CREATOR_NOT_UNIQUE_MESSAGE,
+								  budgetDto.getPeriod(),
+								  budgetDto.getCategoryDto().getCategoryName(),
+								  budgetDto.getCreatorDto().getFullName()));
+		}
+	}
+
+	private void validateUpdatePeriodAndCategoryAndCreator(BudgetDto budgetDto) {
+		if (budgetRepository.existsByPeriodAndCategoryCategoryIdAndCreatorPersonIdAndBudgetIdNot(
+				budgetDto.getPeriod(),
+				budgetDto.getCategoryDto()
+						 .getCategoryId(),
+				budgetDto.getCreatorDto()
+						 .getPersonId(),
+				budgetDto.getBudgetId())
+		) {
+			throw new IllegalArgumentException(
+					String.format(WARNING_BUDGET_PERIOD_AND_CATEGORY_AND_CREATOR_NOT_UNIQUE_MESSAGE,
+								  budgetDto.getPeriod(),
+								  budgetDto.getCategoryDto().getCategoryName(),
+								  budgetDto.getCreatorDto().getFullName()));
+		}
 	}
 }

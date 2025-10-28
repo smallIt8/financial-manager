@@ -13,10 +13,15 @@ import org.example.model.entity.TransactionType;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
-import static org.example.util.constant.ErrorMessageConstant.*;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_ENTER_TRANSACTION_NAME_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_TRANSACTION_AMOUNT_NOT_NULL_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_TRANSACTION_DATE_NOT_CURRENT_OR_PAST_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_TRANSACTION_DATE_NOT_NULL_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_TRANSACTION_ENTER_AMOUNT_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_TRANSACTION_NAME_NOT_NULL_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_TRANSACTION_SELECT_CATEGORY_NOT_NULL_MESSAGE;
 import static org.example.util.constant.RegexConstant.TRANSACTION_NAME_REGEX;
 
 @Data
@@ -36,13 +41,13 @@ public class TransactionDto {
 
 	private TransactionType type;
 
-	@NotNull(message = WARNING_SELECT_TRANSACTION_CATEGORY_NOT_NULL_MESSAGE)
+	@NotNull(message = WARNING_TRANSACTION_SELECT_CATEGORY_NOT_NULL_MESSAGE)
 	private CategoryDto categoryDto;
 
 	@NotNull(message = WARNING_TRANSACTION_AMOUNT_NOT_NULL_MESSAGE)
 	@DecimalMin(
 			value = "0.01",
-			message = WARNING_ENTER_TRANSACTION_AMOUNT_MESSAGE
+			message = WARNING_TRANSACTION_ENTER_AMOUNT_MESSAGE
 	)
 	private BigDecimal amount;
 
@@ -51,6 +56,4 @@ public class TransactionDto {
 	@NotNull(message = WARNING_TRANSACTION_DATE_NOT_NULL_MESSAGE)
 	@PastOrPresent(message = WARNING_TRANSACTION_DATE_NOT_CURRENT_OR_PAST_MESSAGE)
 	private LocalDate transactionDate;
-
-	private LocalDateTime createDate;
 }

@@ -16,7 +16,13 @@ import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.UUID;
 
-import static org.example.util.constant.ErrorMessageConstant.*;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_ENTER_LIMIT_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_LIMIT_NOT_NULL_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_NAME_NOT_NULL_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_PERIOD_NOT_CURRENT_OR_FUTURE_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_PERIOD_NOT_NULL_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_SELECT_CATEGORY_NOT_NULL_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_ENTER_BUDGET_NAME_MESSAGE;
 import static org.example.util.constant.RegexConstant.BUDGET_NAME_REGEX;
 
 @Data
@@ -34,13 +40,13 @@ public class BudgetDto {
 	)
 	private String budgetName;
 
-	@NotNull(message = WARNING_SELECT_BUDGET_CATEGORY_NOT_NULL_MESSAGE)
+	@NotNull(message = WARNING_BUDGET_SELECT_CATEGORY_NOT_NULL_MESSAGE)
 	private CategoryDto categoryDto;
 
 	@NotNull(message = WARNING_BUDGET_LIMIT_NOT_NULL_MESSAGE)
 	@DecimalMin(
 			value = "0.01",
-			message = WARNING_ENTER_BUDGET_LIMIT_MESSAGE
+			message = WARNING_BUDGET_ENTER_LIMIT_MESSAGE
 	)
 	private BigDecimal limit;
 

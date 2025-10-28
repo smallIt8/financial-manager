@@ -15,7 +15,7 @@ public class ServletSessionUtil {
 	public static PersonDto presenceCurrentPersonDto(HttpServletRequest req, HttpServletResponse resp) throws IOException {
 		var currentPersonDto = getCurrentPersonDto(req);
 		if (currentPersonDto == null) {
-			resp.sendRedirect(req.getContextPath() + "/start");
+			resp.sendRedirect(req.getContextPath() + "/api/V1/start");
 			throw new IllegalStateException(NOT_FOUND_PERSON_SESSION_MESSAGE);
 		}
 		return currentPersonDto;

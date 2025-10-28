@@ -7,35 +7,32 @@
     </head>
     <body>
         <div style="text-align: left;">
-            <h1 style="text-align: center;">Список категорий пользователя <span style="color: blue;">${personName}</span>:</h1>
+            <h1 style="text-align: center;">Список категорий пользователя <span style="color: blue;">${currentPersonDto.fullName}</span>:</h1>
             <div>
                 <c:forEach var="category" items="${categories}">
                     <div class="category-box">
                         <p>${category.categoryName} | ${category.type.typeName}</p>
-                        <form action="${pageContext.request.contextPath}/category" method="get" style="display:inline;">
-                            <input type="hidden" name="action" value="update-category"/>
-                            <input type="hidden" name="categoryId" value="${category.categoryId}"/>
+                        <form action="${pageContext.request.contextPath}/api/V1/categories/update/${category.categoryId}"
+                              method="get" style="display:inline;">
                             <button type="submit">Обновить</button>
                         </form>
-                        <form action="${pageContext.request.contextPath}/category" method="get" style="display:inline;">
-                            <input type="hidden" name="action" value="delete-category"/>
-                            <input type="hidden" name="categoryId" value="${category.categoryId}"/>
+                        <form action="${pageContext.request.contextPath}/api/V1/categories/delete/${category.categoryId}"
+                              method="get" style="display:inline;">
                             <button type="submit" style="background-color:red; color:white;">Удалить</button>
                         </form>
                     </div>
                 </c:forEach>
                 <br/>
                 <br/>
-                <form action="${pageContext.request.contextPath}/category" method="get">
-                    <input type="hidden" name="action" value="back"/>
+                <form action="${pageContext.request.contextPath}/api/V1/categories" method="get">
                     <button type="submit">Вернуться назад</button>
                 </form>
                 <br/>
-                <form action="${pageContext.request.contextPath}/main-person" method="get">
+                <form action="${pageContext.request.contextPath}/api/V1/main-person" method="get">
                     <button type="submit">Вернуться в главное меню</button>
                 </form>
                 <br/>
-                <form action="${pageContext.request.contextPath}/logout" method="get">
+                <form action="${pageContext.request.contextPath}/api/V1/logout" method="get">
                     <button type="submit">Выйти из системы</button>
                 </form>
             </div>

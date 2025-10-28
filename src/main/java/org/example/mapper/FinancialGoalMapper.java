@@ -26,14 +26,7 @@ public class FinancialGoalMapper {
 				.targetAmount(financialGoal.getTargetAmount())
 				.endDate(financialGoal.getEndDate())
 				.creatorDto(personMapper.mapEntityToDtoLight(financialGoal.getCreator()))
-				.createDate(financialGoal.getCreateDate())
 				.build();
-	}
-
-	public List<FinancialGoal> mapDtoToEntityList(List<FinancialGoalDto> financialGoalsDto) {
-		return financialGoalsDto.stream()
-				.map(this::mapDtoToEntity)
-				.toList();
 	}
 
 	public FinancialGoal mapDtoToEntity(FinancialGoalDto financialGoalDto) {
@@ -43,7 +36,6 @@ public class FinancialGoalMapper {
 				.targetAmount(financialGoalDto.getTargetAmount())
 				.endDate(financialGoalDto.getEndDate())
 				.creator(personMapper.mapDtoToEntityLight(financialGoalDto.getCreatorDto()))
-				.createDate(financialGoalDto.getCreateDate())
 				.build();
 	}
 

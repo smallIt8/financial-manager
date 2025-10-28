@@ -8,8 +8,7 @@
     <body>
         <div style="text-align: center;">
             <h1>Регистрация нового пользователя</h1>
-            <form action="${pageContext.request.contextPath}/start" method="post">
-                <input type="hidden" name="action" value="register"/>
+            <form action="${pageContext.request.contextPath}/api/V1/starts/registrations" method="post">
                 <div>
                     <label for="userName">Логин:
                         <input type="text" name="userName" id="userName" required/>
@@ -42,6 +41,9 @@
                 <br/>
                 <button type="submit">Зарегистрироваться</button>
             </form>
+            <p>Зарегистрированы?
+                <a href="${pageContext.request.contextPath}/api/V1/starts/logins">Войти</a>
+            </p>
         </div>
     </body>
 </html>

@@ -2,45 +2,42 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <html lang="ru,en">
-<head>
-    <title>Создание финансовой цели</title>
-</head>
-<body>
-<div style="text-align: left;">
-    <h1 style="text-align: center;">Создание долгосрочной финансовой цели:</h1>
-    <div>
-        <c:if test="${action == 'add'}">
-            <form action="${pageContext.request.contextPath}/financial-goal" method="post">
-                <input type="hidden" name="action" value="add-financial-goal"/>
+    <head>
+        <title>Создание финансовой цели</title>
+    </head>
+    <body>
+        <div style="text-align: left;">
+            <h1 style="text-align: center;">Создание новой долгосрочной финансовой цели:</h1>
+            <form action="${pageContext.request.contextPath}/api/V1/financial-goals/add" method="post">
                 <div>
-                    <label for="name">Имя долгосрочной финансовой цели:
-                        <input type="text" name="name" id="name" value="${financialGoal.financialGoalName}" required/>
+                    <label>Имя долгосрочной финансовой цели:
+                        <input type="text" name="financialGoalName" value="${financialGoal.financialGoalName}" required/>
                     </label>
-                    <c:if test="${not empty warn['financialGoalName']}">
-                        <c:forEach var="message" items="${warn['financialGoalName']}">
+                    <c:if test="${not empty warns['financialGoalName']}">
+                        <c:forEach var="message" items="${warns['financialGoalName']}">
                             <span style="color: red;">${message}</span><br/>
                         </c:forEach>
                     </c:if>
                 </div>
                 <br/>
                 <div>
-                    <label for="targetAmount">Цель:
-                        <input type="number" name="targetAmount" id="targetAmount" step="1" min="1"
+                    <label>Цель:
+                        <input type="number" name="targetAmount" step="1" min="1"
                                value="${financialGoal.targetAmount}" required/>
                     </label>
-                    <c:if test="${not empty warn['targetAmount']}">
-                        <c:forEach var="message" items="${warn['targetAmount']}">
+                    <c:if test="${not empty warns['targetAmount']}">
+                        <c:forEach var="message" items="${warns['targetAmount']}">
                             <span style="color: red;">${message}</span><br/>
                         </c:forEach>
                     </c:if>
                 </div>
                 <br/>
                 <div>
-                    <label for="endDate">Конечная дата накопления:
-                        <input type="date" name="endDate" id="endDate" value="${financialGoal.endDate}" required/>
+                    <label>Конечная дата накопления:
+                        <input type="date" name="endDate" value="${financialGoal.endDate}" required/>
                     </label>
-                    <c:if test="${not empty warn['endDate']}">
-                        <c:forEach var="message" items="${warn['endDate']}">
+                    <c:if test="${not empty warns['endDate']}">
+                        <c:forEach var="message" items="${warns['endDate']}">
                             <span style="color: red;">${message}</span><br/>
                         </c:forEach>
                     </c:if>
@@ -50,11 +47,9 @@
             </form>
             <br/>
             <br/>
-            <form action="${pageContext.request.contextPath}/financial-goal" method="get">
+            <form action="${pageContext.request.contextPath}/api/V1/financial-goals" method="get">
                 <button type="submit">Отмена</button>
             </form>
-        </c:if>
-    </div>
-</div>
-</body>
+        </div>
+    </body>
 </html>

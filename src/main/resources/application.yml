@@ -21,10 +21,12 @@ spring:
   profiles:
     active: dev
 
+
+
+
 server:
   port: 8080
-  servlet:
-    context-path: /financial-manager
+  address: localhost
 
 springdoc:
   swagger-ui:

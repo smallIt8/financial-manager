@@ -7,35 +7,31 @@
     </head>
     <body>
         <div style="text-align: left;">
-            <h1 style="text-align: center;">Меню бюджета пользователя: <span style="color: blue;">${personName}</span></h1>
+            <h1 style="text-align: center;">Меню бюджета пользователя: <span style="color: blue;">${currentPersonDto.fullName}</span></h1>
             <h3>Выберите необходимое действие:</h3>
             <div>
-                <form action="${pageContext.request.contextPath}/budget" method="get">
-                    <input type="hidden" name="action" value="add"/>
+                <form action="${pageContext.request.contextPath}/api/V1/budgets/add" method="get">
                     <button type="submit">Установить бюджет на категорию</button>
                 </form>
                 <br/>
-                <form action="${pageContext.request.contextPath}/budget" method="get">
-                    <input type="hidden" name="action" value="update"/>
+                <form action="${pageContext.request.contextPath}/api/V1/budgets/update" method="get">
                     <button type="submit">Обновить данные бюджета</button>
                 </form>
                 <br/>
-                <form action="${pageContext.request.contextPath}/budget" method="get">
-                    <input type="hidden" name="action" value="list"/>
+                <form action="${pageContext.request.contextPath}/api/V1/budgets/list" method="get">
                     <button type="submit">Просмотреть список бюджетов</button>
                 </form>
                 <br/>
-                <form action="${pageContext.request.contextPath}/budget" method="get">
-                    <input type="hidden" name="action" value="delete"/>
+                <form action="${pageContext.request.contextPath}/api/V1/budgets/delete" method="get">
                     <button type="submit">Удалить бюджет</button>
                 </form>
                 <br/>
                 <br/>
-                <form action="${pageContext.request.contextPath}/main-person" method="get">
+                <form action="${pageContext.request.contextPath}/api/V1/main-person" method="get">
                     <button type="submit">Вернуться в главное меню</button>
                 </form>
                 <br/>
-                <form action="${pageContext.request.contextPath}/logout" method="get">
+                <form action="${pageContext.request.contextPath}/api/V1/logout" method="get">
                     <button type="submit">Выйти из системы</button>
                 </form>
             </div>

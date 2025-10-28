@@ -12,4 +12,10 @@ public interface FinancialGoalRepository extends JpaRepository<FinancialGoal, UU
 
 	List<FinancialGoal> findAllByCreatorPersonId(UUID currentPersonId);
 
+	boolean existsByFinancialGoalNameIgnoreCaseAndCreatorPersonId(String financialGoalName, UUID personId);
+
+	boolean existsByFinancialGoalNameIgnoreCaseAndCreatorPersonIdAndFinancialGoalIdNot(String FinancialGoalName,
+																					   UUID creatorId,
+																					   UUID excludeFinancialGoalId
+	);
 }

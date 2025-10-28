@@ -12,10 +12,14 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
-import static org.example.util.constant.ErrorMessageConstant.*;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_ENTER_FINANCIAL_GOAL_NAME_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_FINANCIAL_GOAL_END_DATE_NOT_CURRENT_OR_FUTURE_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_FINANCIAL_GOAL_END_DATE_NOT_NULL_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_FINANCIAL_GOAL_ENTER_TARGET_AMOUNT_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_FINANCIAL_GOAL_NAME_NOT_NULL_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_FINANCIAL_GOAL_TARGET_AMOUNT_NOT_NULL_MESSAGE;
 import static org.example.util.constant.RegexConstant.FINANCIAL_GOAL_NAME_REGEX;
 
 @Data
@@ -35,7 +39,7 @@ public class FinancialGoalDto {
 	@NotNull(message = WARNING_FINANCIAL_GOAL_TARGET_AMOUNT_NOT_NULL_MESSAGE)
 	@DecimalMin(
 			value = "1",
-			message = WARNING_ENTER_FINANCIAL_GOAL_TARGET_AMOUNT_MESSAGE
+			message = WARNING_FINANCIAL_GOAL_ENTER_TARGET_AMOUNT_MESSAGE
 	)
 	private BigDecimal targetAmount;
 
@@ -44,6 +48,4 @@ public class FinancialGoalDto {
 	private LocalDate endDate;
 
 	private PersonDto creatorDto;
-
-	private LocalDateTime createDate;
 }
