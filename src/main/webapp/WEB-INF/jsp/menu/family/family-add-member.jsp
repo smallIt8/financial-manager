@@ -55,8 +55,8 @@
                                 <label>Укажите email нового участника:
                                     <input type="text" name="email" value="${email}" required/>
                                 </label>
-                                <c:if test="${not empty warn['email']}">
-                                    <c:forEach var="message" items="${warn['email']}">
+                                <c:if test="${not empty warns['email']}">
+                                    <c:forEach var="message" items="${warns['email']}">
                                         <span style="color: red;">${message}</span><br/>
                                     </c:forEach>
                                 </c:if>

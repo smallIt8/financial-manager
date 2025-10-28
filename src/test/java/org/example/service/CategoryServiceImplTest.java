@@ -1,5 +1,6 @@
 package org.example.service;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.example.annotation.QA;
 import org.example.mapper.CategoryMapper;
 import org.example.mapper.PersonMapper;
@@ -28,7 +29,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.example.util.constant.ErrorMessageConstant.ERROR_ACCESS_CATEGORY_MESSAGE;
 import static org.example.util.constant.InfoMessageConstant.EMPTY_LIST_CATEGORY_BY_PERSON_MESSAGE;
 import static org.example.util.constant.InfoMessageConstant.NOT_FOUND_CATEGORY_MESSAGE;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @QA
 @Tag("Category")
@@ -49,26 +54,26 @@ class CategoryServiceImplTest {
 
 	private static final PersonDto ILIYA_DTO = PersonDto.builder().personId(UUID.randomUUID()).build();
 	private static final CategoryDto PRODUCTS_DTO = CategoryDto.builder()
-			.categoryId(UUID.randomUUID())
-			.categoryName("Products")
-			.creatorDto(ILIYA_DTO)
-			.build();
+															   .categoryId(UUID.randomUUID())
+															   .categoryName("Products")
+															   .creatorDto(ILIYA_DTO)
+															   .build();
 	private static final CategoryDto ENTERTAINMENT_DTO = CategoryDto.builder()
-			.categoryId(UUID.randomUUID())
-			.categoryName("Entertainment")
-			.creatorDto(ILIYA_DTO)
-			.build();
+																	.categoryId(UUID.randomUUID())
+																	.categoryName("Entertainment")
+																	.creatorDto(ILIYA_DTO)
+																	.build();
 	private static final Person ILIYA = Person.builder().personId(ILIYA_DTO.getPersonId()).build();
 	private static final Category PRODUCTS = Category.builder()
-			.categoryId(PRODUCTS_DTO.getCategoryId())
-			.categoryName(PRODUCTS_DTO.getCategoryName())
-			.creator(ILIYA)
-			.build();
+													 .categoryId(PRODUCTS_DTO.getCategoryId())
+													 .categoryName(PRODUCTS_DTO.getCategoryName())
+													 .creator(ILIYA)
+													 .build();
 	private static final Category ENTERTAINMENT = Category.builder()
-			.categoryId(ENTERTAINMENT_DTO.getCategoryId())
-			.categoryName(ENTERTAINMENT_DTO.getCategoryName())
-			.creator(ILIYA)
-			.build();
+														  .categoryId(ENTERTAINMENT_DTO.getCategoryId())
+														  .categoryName(ENTERTAINMENT_DTO.getCategoryName())
+														  .creator(ILIYA)
+														  .build();
 
 	@Nested
 	@Tag("Save")
@@ -100,11 +105,11 @@ class CategoryServiceImplTest {
 		@DisplayName("Should throw warn for invalid category name")
 		void saveShouldThrowWarnEmptyName() {
 			var emptyName = CategoryDto.builder()
-					.categoryId(UUID.randomUUID())
-					.categoryName(null)
-					.type(CategoryType.INCOME)
-					.creatorDto(ILIYA_DTO)
-					.build();
+									   .categoryId(UUID.randomUUID())
+									   .categoryName(null)
+									   .type(CategoryType.INCOME)
+									   .creatorDto(ILIYA_DTO)
+									   .build();
 
 			assertThatThrownBy(() -> categoryServiceImpl.save(emptyName))
 					.isInstanceOf(RuntimeException.class);
@@ -124,11 +129,7 @@ class CategoryServiceImplTest {
 
 			var result = categoryServiceImpl.findById(PRODUCTS.getCategoryId(), ILIYA.getPersonId());
 
-			assertThat(result)
-					.isPresent()
-					.get()
-					.extracting(Category::getCategoryName)
-					.isEqualTo(PRODUCTS.getCategoryName());
+			assertThat(result.getCategoryName()).isEqualTo(PRODUCTS.getCategoryName());
 			verify(categoryRepository).findById(PRODUCTS.getCategoryId());
 		}
 
@@ -138,7 +139,7 @@ class CategoryServiceImplTest {
 			when(categoryRepository.findById(any())).thenReturn(Optional.empty());
 
 			assertThatThrownBy(() -> categoryServiceImpl.findById(PRODUCTS.getCategoryId(), ILIYA.getPersonId()))
-					.isInstanceOf(IllegalArgumentException.class)
+					.isInstanceOf(EntityNotFoundException.class)
 					.hasMessageContaining(NOT_FOUND_CATEGORY_MESSAGE);
 			verify(categoryRepository).findById(PRODUCTS.getCategoryId());
 		}
@@ -171,9 +172,9 @@ class CategoryServiceImplTest {
 			var result = categoryServiceImpl.findAll(ILIYA_DTO);
 
 			assertThat(result).isNotEmpty()
-					.hasSize(2)
-					.extracting(CategoryDto::getCategoryName)
-					.containsExactlyInAnyOrder("Products", "Entertainment");
+							  .hasSize(2)
+							  .extracting(CategoryDto::getCategoryName)
+							  .containsExactlyInAnyOrder("Products", "Entertainment");
 			verify(categoryRepository).findAllByCreatorPersonId(ILIYA.getPersonId());
 		}
 
@@ -224,7 +225,7 @@ class CategoryServiceImplTest {
 		void updateShouldThrowWarnNotFound() {
 			when(categoryMapper.mapDtoToEntity(PRODUCTS_DTO)).thenReturn(PRODUCTS);
 			when(personMapper.mapDtoToEntity(ILIYA_DTO)).thenReturn(ILIYA);
-			doReturn(Optional.empty())
+			doThrow(new EntityNotFoundException(NOT_FOUND_CATEGORY_MESSAGE))
 					.when(categoryServiceImpl)
 					.findById(PRODUCTS.getCategoryId(), ILIYA_DTO.getPersonId());
 
@@ -271,7 +272,7 @@ class CategoryServiceImplTest {
 		void deleteShouldThrowWarnNotFound() {
 			when(categoryMapper.mapDtoToEntityLight(PRODUCTS_DTO)).thenReturn(PRODUCTS);
 			when(personMapper.mapDtoToEntity(ILIYA_DTO)).thenReturn(ILIYA);
-			doReturn(Optional.empty())
+			doThrow(new EntityNotFoundException(NOT_FOUND_CATEGORY_MESSAGE))
 					.when(categoryServiceImpl)
 					.findById(PRODUCTS.getCategoryId(), ILIYA_DTO.getPersonId());
 

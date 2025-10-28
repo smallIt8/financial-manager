@@ -1,5 +1,6 @@
 package org.example.integration;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.annotation.IT;
 import org.example.model.dto.CategoryDto;
@@ -103,8 +104,7 @@ public class CategoryServiceImplIntegrationTest {
 		void findByIdSuccessfulIT() {
 			var result = categoryServiceImpl.findById(PRODUCTS.getCategoryId(), ALEX.getPersonId());
 			assertThat(result)
-					.isPresent()
-					.get()
+					.isNotNull()
 					.extracting(Category::getCategoryName)
 					.isEqualTo(PRODUCTS.getCategoryName());
 		}
@@ -113,7 +113,7 @@ public class CategoryServiceImplIntegrationTest {
 		@DisplayName("Should throw warn if category ID not found IT")
 		void findByIdNotFoundIT() {
 			assertThatThrownBy(() -> categoryServiceImpl.findById(UUID.randomUUID(), ALEX_DTO.getPersonId()))
-					.isInstanceOf(IllegalArgumentException.class);
+					.isInstanceOf(EntityNotFoundException.class);
 		}
 
 		@Test
@@ -184,7 +184,7 @@ public class CategoryServiceImplIntegrationTest {
 					.build();
 
 			assertThatThrownBy(() -> categoryServiceImpl.update(testCategoryDto, ALEX_DTO))
-					.isInstanceOf(IllegalArgumentException.class);
+					.isInstanceOf(EntityNotFoundException.class);
 		}
 
 		@Test
@@ -223,7 +223,7 @@ public class CategoryServiceImplIntegrationTest {
 					.build();
 
 			assertThatThrownBy(() -> categoryServiceImpl.delete(testCategoryDto, ALEX_DTO))
-					.isInstanceOf(IllegalArgumentException.class);
+					.isInstanceOf(EntityNotFoundException.class);
 		}
 
 		@Test

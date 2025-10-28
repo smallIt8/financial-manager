@@ -36,12 +36,6 @@ public class FamilyMapper {
 						.build();
 	}
 
-	public List<Family> mapDtoToEntityList(List<FamilyDto> familiesDto) {
-		return familiesDto.stream()
-						  .map(this::mapDtoToEntity)
-						  .toList();
-	}
-
 	public Family mapDtoToEntity(FamilyDto familyDto) {
 		return Family.builder()
 					 .familyId(familyDto.getFamilyId())
