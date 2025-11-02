@@ -1,27 +1,23 @@
 package org.example.service.impl;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.exception.EntityNotFoundException;
 import org.example.mapper.PersonMapper;
 import org.example.model.dto.PersonDto;
-import org.example.model.dto.PersonLoginDto;
 import org.example.model.entity.Person;
 import org.example.repository.PersonRepository;
+import org.example.security.context.SecurityPersonContext;
 import org.example.service.PersonService;
-import org.example.validator.Validator;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.example.util.PasswordHashUtil.checkPassword;
-import static org.example.util.PasswordHashUtil.hashPassword;
-import static org.example.util.ValidationDtoUtil.validateAnnotation;
-import static org.example.util.constant.ErrorMessageConstant.ERROR_ENTER_USER_NAME_OR_PASSWORD_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.NOT_FOUND_PERSON_EMAIL_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.NOT_FOUND_PERSON_MESSAGE;
+import static org.example.exception.constant.message.NotFoundMessageConstant.NOT_FOUND_PERSON_EMAIL_MESSAGE;
+import static org.example.exception.constant.message.NotFoundMessageConstant.NOT_FOUND_PERSON_MESSAGE;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -30,24 +26,8 @@ public class PersonServiceImpl implements PersonService {
 
 	private final PersonRepository personRepository;
 	private final PersonMapper personMapper;
-	private final Validator<PersonDto> validator;
-
-	@Transactional(readOnly = true)
-	@Override
-	public Optional<PersonDto> getPersonByUserName(PersonLoginDto personLoginDto) {
-		log.debug("Авторизация пользователя");
-		final var personEntity = personMapper.mapLoginDtoToEntity(personLoginDto);
-		var personOpt = personRepository.findByUserName(personEntity.getUserName().toLowerCase());
-
-		if (personOpt.isPresent()) {
-			var person = personOpt.get();
-			if (checkPassword(personEntity.getPassword(), person.getPassword())) {
-				log.info("Пользователь с ID: '{}' успешно аутентифицировался", person.getPersonId());
-				return Optional.of(personMapper.mapEntityToDto(person));
-			}
-		}
-		throw new IllegalArgumentException(ERROR_ENTER_USER_NAME_OR_PASSWORD_MESSAGE);
-	}
+	private final PasswordEncoder passwordEncoder;
+	private final SecurityPersonContext securityPersonContext;
 
 	@Transactional
 	@Override
@@ -58,29 +38,23 @@ public class PersonServiceImpl implements PersonService {
 	}
 
 	private PersonDto buildPerson(PersonDto personDto) {
-		var violations = validateAnnotation(personDto);
-		if (!violations.isEmpty()) {
-			throw new IllegalArgumentException(violations.toString());
-		}
-		validator.validate(personDto);
-		var hashedPassword = hashPassword(personDto.getPassword());
 		return PersonDto.builder()
 						.personId(UUID.randomUUID())
 						.userName(personDto.getUserName().toLowerCase())
-						.password(hashedPassword)
+						.password(passwordEncoder.encode(personDto.getPassword()))
 						.firstName(personDto.getFirstName())
 						.lastName(personDto.getLastName())
 						.email(personDto.getEmail().toLowerCase())
 						.build();
-
 	}
 
 	@Transactional(readOnly = true)
 	@Override
-	public Person findById(UUID currentPerson) {
-		return personRepository.findById(currentPerson)
+	public Person findById() {
+		var currentPersonId = securityPersonContext.getCurrentPersonId();
+		return personRepository.findById(currentPersonId)
 							   .orElseThrow(() -> new EntityNotFoundException(
-									   String.format(NOT_FOUND_PERSON_MESSAGE, currentPerson)));
+									   String.format(NOT_FOUND_PERSON_MESSAGE, currentPersonId)));
 	}
 
 	@Transactional(readOnly = true)
@@ -94,19 +68,14 @@ public class PersonServiceImpl implements PersonService {
 	@Transactional
 	@Override
 	public Optional<PersonDto> update(PersonDto currentPersonDto) {
-		var personUpdate = personMapper.mapDtoToEntity(updateBuildPerson(currentPersonDto));
+		var personUpdate = personMapper.mapDtoToEntity(buildPersonToUpdate(currentPersonDto));
 		personRepository.save(personUpdate);
 		return Optional.of(personMapper.mapEntityToDto(personUpdate));
 	}
 
 	@Transactional(readOnly = true)
-	protected PersonDto updateBuildPerson(PersonDto currentPersonDto) {
-		var personUpdate = personMapper.mapEntityToDto(findById(currentPersonDto.getPersonId()));
-		var violations = validateAnnotation(currentPersonDto);
-		if (!violations.isEmpty()) {
-			throw new IllegalArgumentException(violations.toString());
-		}
-		validator.validate(currentPersonDto);
+	protected PersonDto buildPersonToUpdate(PersonDto currentPersonDto) {
+		var personUpdate = personMapper.mapEntityToDto(findById());
 		personUpdate.setFirstName(currentPersonDto.getFirstName());
 		personUpdate.setLastName(currentPersonDto.getLastName());
 		personUpdate.setEmail(currentPersonDto.getEmail().toLowerCase());
@@ -123,20 +92,15 @@ public class PersonServiceImpl implements PersonService {
 
 	@Transactional(readOnly = true)
 	protected PersonDto updatePasswordPerson(PersonDto currentPersonDto) {
-		var personUpdatePassword = personMapper.mapEntityToDto(findById(currentPersonDto.getPersonId()));
-		var violations = validateAnnotation(currentPersonDto);
-		if (!violations.isEmpty()) {
-			throw new IllegalArgumentException(violations.toString());
-		}
-		var hashedPassword = hashPassword(currentPersonDto.getPassword());
-		personUpdatePassword.setPassword(hashedPassword);
+		var personUpdatePassword = personMapper.mapEntityToDto(findById());
+		personUpdatePassword.setPassword(passwordEncoder.encode(currentPersonDto.getPassword()));
 		return personUpdatePassword;
 	}
 
 	@Transactional
 	@Override
-	public void delete(PersonDto currentPersonDto) {
-		var personToDelete = findById(personMapper.mapDtoToEntity(currentPersonDto).getPersonId());
-		personRepository.delete(personToDelete);
+	public void delete() {
+		var personToDelete = findById();
+		personRepository.deleteById(personToDelete.getPersonId());
 	}
 }

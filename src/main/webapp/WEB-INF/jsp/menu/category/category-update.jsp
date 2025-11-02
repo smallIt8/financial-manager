@@ -40,6 +40,7 @@
                         <h3>Обновление категории: <span style="color: orange;">${category.categoryName}</span></h3>
                         <form action="${pageContext.request.contextPath}/api/V1/categories/update" method="post">
                             <input type="hidden" name="categoryId" value="${category.categoryId}"/>
+                            <input type="hidden" name="creatorDto.personId" value="${currentPersonDto.personId}"/>
                             <div>
                                 <label>Имя категории:
                                     <input type="text" name="categoryName" value="${category.categoryName}" required/>

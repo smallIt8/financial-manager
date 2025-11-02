@@ -46,6 +46,7 @@
                         <h3>Обновление транзакции: <span style="color: orange;">${transaction.transactionName}</span></h3>
                         <form action="${pageContext.request.contextPath}/api/V1/transactions/update" method="post">
                             <input type="hidden" name="transactionId" value="${transaction.transactionId}"/>
+                            <input type="hidden" name="creatorDto.personId" value="${currentPersonDto.personId}"/>
                             <div>
                                 <label>Имя транзакции:
                                     <input type="text" name="transactionName" value="${transaction.transactionName}" required/>

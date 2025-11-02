@@ -1,16 +1,18 @@
 package org.example.service.impl;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.example.exception.EntityIllegalArgumentException;
+import org.example.exception.EntityNotFoundException;
+import org.example.exception.EntitySecurityException;
 import org.example.mapper.FamilyMapper;
 import org.example.mapper.PersonMapper;
 import org.example.model.dto.FamilyDto;
 import org.example.model.dto.PersonDto;
 import org.example.model.entity.Family;
 import org.example.repository.FamilyRepository;
+import org.example.security.context.SecurityPersonContext;
 import org.example.service.FamilyService;
 import org.example.service.PersonService;
-import org.example.validator.Validator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,15 +21,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.example.util.ValidationDtoUtil.validateAnnotation;
-import static org.example.util.constant.ErrorMessageConstant.ERROR_ACCESS_FAMILY_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.EMPTY_LIST_FAMILY_BY_OWNER_PERSON_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.EMPTY_LIST_FAMILY_BY_PERSON_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.EMPTY_LIST_MEMBER_FAMILY_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.EMPTY_MEMBER_FAMILY_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.MEMBER_OF_FAMILY_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.NOT_FOUND_FAMILY_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.NOT_MEMBER_OF_FAMILY_MESSAGE;
+import static org.example.exception.constant.message.EmptyMessageConstant.EMPTY_LIST_FAMILY_BY_OWNER_PERSON_MESSAGE;
+import static org.example.exception.constant.message.EmptyMessageConstant.EMPTY_LIST_MEMBER_FAMILY_MESSAGE;
+import static org.example.exception.constant.message.EmptyMessageConstant.EMPTY_MEMBER_FAMILY_MESSAGE;
+import static org.example.exception.constant.message.ErrorMessageConstant.ERROR_ACCESS_FAMILY_MESSAGE;
+import static org.example.exception.constant.message.InfoMessageConstant.MEMBER_OF_FAMILY_MESSAGE;
+import static org.example.exception.constant.message.NotFoundMessageConstant.NOT_FOUND_FAMILY_MESSAGE;
+import static org.example.exception.constant.message.NotFoundMessageConstant.NOT_FOUND_PERSON_BY_FAMILY_MESSAGE;
+import static org.example.exception.constant.message.NotFoundMessageConstant.NOT_MEMBER_OF_FAMILY_MESSAGE;
 
 @RequiredArgsConstructor
 @Service
@@ -37,7 +38,7 @@ public class FamilyServiceImpl implements FamilyService {
 	private final FamilyMapper familyMapper;
 	private final PersonService personService;
 	private final PersonMapper personMapper;
-	private final Validator<FamilyDto> validator;
+	private final SecurityPersonContext securityPersonContext;
 
 	@Transactional
 	@Override
@@ -48,55 +49,52 @@ public class FamilyServiceImpl implements FamilyService {
 	}
 
 	private FamilyDto buildFamily(FamilyDto familyDto) {
-		var violations = validateAnnotation(familyDto);
-		if (!violations.isEmpty()) {
-			throw new IllegalArgumentException(violations.toString());
-		}
-		validator.validate(familyDto);
+		var currentPersonDto = securityPersonContext.getCurrentPerson();
 		return FamilyDto.builder()
 						.familyId(UUID.randomUUID())
 						.familyName(familyDto.getFamilyName())
-						.creatorDto(familyDto.getCreatorDto())
+						.creatorDto(currentPersonDto)
 						.membersDto(new ArrayList<>(List.of(familyDto.getCreatorDto())))
 						.build();
 	}
 
 	@Transactional
 	@Override
-	public void exitFamily(FamilyDto familyDto, PersonDto currentPersonDto) {
+	public void exitFamily(FamilyDto familyDto) {
+		var currentPersonId = securityPersonContext.getCurrentPersonId();
 		var familyEntity = familyRepository.findById(familyDto.getFamilyId())
 										   .orElseThrow(() -> new EntityNotFoundException(
 												   String.format(NOT_FOUND_FAMILY_MESSAGE, familyDto.getFamilyId())));
-		if (familyEntity.getCreator().getPersonId().equals(currentPersonDto.getPersonId())) {
+		if (familyEntity.getCreator().getPersonId().equals(currentPersonId)) {
 			familyRepository.delete(familyEntity);
 			return;
 		}
 		var removed = familyEntity.getMembers()
-								  .removeIf(m -> m.getPersonId().equals(currentPersonDto.getPersonId()));
+								  .removeIf(m -> m.getPersonId().equals(currentPersonId));
 		if (removed) {
 			familyRepository.save(familyEntity);
-			return;
+		} else {
+			throw new EntityIllegalArgumentException(NOT_MEMBER_OF_FAMILY_MESSAGE);
 		}
-		throw new SecurityException(NOT_MEMBER_OF_FAMILY_MESSAGE);
 	}
 
 	@Transactional
 	@Override
-	public void addMember(String email, FamilyDto familyDto, PersonDto currentPersonDto) {
+	public void addMember(String email, FamilyDto familyDto) {
 		var personEntity = personService.findByEmail(email);
-		var familyEntity = findById(familyDto.getFamilyId(), currentPersonDto.getPersonId());
+		var familyEntity = findById(familyDto.getFamilyId());
 		if (!familyEntity.getMembers().contains(personEntity)) {
 			familyEntity.getMembers().add(personEntity);
 			familyRepository.save(familyEntity);
+		} else {
+			throw new EntityIllegalArgumentException(MEMBER_OF_FAMILY_MESSAGE);
 		}
-		throw new IllegalArgumentException(MEMBER_OF_FAMILY_MESSAGE);
-
 	}
 
 	@Transactional
 	@Override
-	public void removeMember(PersonDto membersDto, FamilyDto familyDto, PersonDto currentPersonDto) {
-		var familyEntity = findById(familyDto.getFamilyId(), currentPersonDto.getPersonId());
+	public void removeMember(PersonDto membersDto, FamilyDto familyDto) {
+		var familyEntity = findById(familyDto.getFamilyId());
 		var removed = familyEntity.getMembers()
 								  .removeIf(m -> m.getPersonId().equals(membersDto.getPersonId()));
 		if (!removed) {
@@ -109,19 +107,21 @@ public class FamilyServiceImpl implements FamilyService {
 
 	@Transactional(readOnly = true)
 	@Override
-	public Family findById(UUID familyId, UUID currentPersonId) {
+	public Family findById(UUID familyId) {
+		var currentPersonId = securityPersonContext.getCurrentPersonId();
 		var familyEntity = familyRepository.findById(familyId)
 										   .orElseThrow(() -> new EntityNotFoundException(
 												   String.format(NOT_FOUND_FAMILY_MESSAGE, familyId)));
 		if (!familyEntity.getCreator().getPersonId().equals(currentPersonId)) {
-			throw new SecurityException(String.format(ERROR_ACCESS_FAMILY_MESSAGE, familyId, currentPersonId));
+			throw new EntitySecurityException(
+					String.format(ERROR_ACCESS_FAMILY_MESSAGE, familyId, currentPersonId));
 		}
 		return familyEntity;
 	}
 
 	@Transactional(readOnly = true)
 	@Override
-	public Family findByIdWithoutOwner(UUID familyId) {
+	public Family findByIdWithoutCheckingOwner(UUID familyId) {
 		return familyRepository.findById(familyId)
 							   .orElseThrow(() -> new EntityNotFoundException(
 									   String.format(NOT_FOUND_FAMILY_MESSAGE, familyId)));
@@ -129,36 +129,39 @@ public class FamilyServiceImpl implements FamilyService {
 
 	@Transactional(readOnly = true)
 	@Override
-	public List<FamilyDto> findAll(PersonDto currentPersonDto) {
-		var families = familyRepository.findFamiliesByMembersPersonId(currentPersonDto.getPersonId());
+	public List<FamilyDto> findAll() {
+		var currentPersonId = securityPersonContext.getCurrentPersonId();
+		var families = familyRepository.findFamiliesByCreatorPersonId(currentPersonId);
 		if (families.isEmpty()) {
 			throw new EntityNotFoundException(
-					String.format(EMPTY_LIST_FAMILY_BY_PERSON_MESSAGE, currentPersonDto.getPersonId()));
+					String.format(EMPTY_LIST_FAMILY_BY_OWNER_PERSON_MESSAGE, currentPersonId));
 		}
 		return familyMapper.mapEntityToDtoList(families);
 	}
 
 	@Transactional(readOnly = true)
 	@Override
-	public List<FamilyDto> findAllFamiliesByCreator(PersonDto currentPersonDto) {
-		var families = familyRepository.findFamiliesByCreatorPersonId(currentPersonDto.getPersonId());
+	public List<FamilyDto> findAllFamiliesByJoinedMember() {
+		var currentPersonId = securityPersonContext.getCurrentPersonId();
+		var families = familyRepository.findFamiliesByMembersPersonId(currentPersonId);
 		if (families.isEmpty()) {
-			throw new IllegalArgumentException(
-					String.format(EMPTY_LIST_FAMILY_BY_OWNER_PERSON_MESSAGE, currentPersonDto.getPersonId()));
+			throw new EntityNotFoundException(
+					String.format(NOT_FOUND_PERSON_BY_FAMILY_MESSAGE, currentPersonId));
 		}
 		return familyMapper.mapEntityToDtoList(families);
 	}
 
 	@Transactional(readOnly = true)
 	@Override
-	public List<PersonDto> findAllMembersExceptCurrent(FamilyDto familyDto, PersonDto currentPersonDto) {
-		var familyEntity = findById(familyDto.getFamilyId(), currentPersonDto.getPersonId());
+	public List<PersonDto> findAllMembersExceptCurrent(FamilyDto familyDto) {
+		var currentPersonId = securityPersonContext.getCurrentPersonId();
+		var familyEntity = findById(familyDto.getFamilyId());
 		var members = familyEntity.getMembers().stream()
-								  .filter(member -> !member.getPersonId().equals(currentPersonDto.getPersonId()))
+								  .filter(member -> !member.getPersonId().equals(currentPersonId))
 								  .map(personMapper::mapEntityToDto)
 								  .toList();
 		if (members.isEmpty()) {
-			throw new IllegalArgumentException(
+			throw new EntityNotFoundException(
 					String.format(EMPTY_LIST_MEMBER_FAMILY_MESSAGE, familyEntity.getFamilyId()));
 		}
 		return members;
@@ -166,34 +169,23 @@ public class FamilyServiceImpl implements FamilyService {
 
 	@Transactional
 	@Override
-	public Optional<FamilyDto> update(FamilyDto familyDto, PersonDto currentPersonDto) {
-		var familyUpdate = familyMapper.mapDtoToEntity(updateBuilderFamily(familyDto, currentPersonDto));
+	public Optional<FamilyDto> update(FamilyDto familyDto) {
+		var familyUpdate = familyMapper.mapDtoToEntity(builderFamilyToUpdate(familyDto));
 		familyRepository.save(familyUpdate);
 		return Optional.of(familyMapper.mapEntityToDto(familyUpdate));
 	}
 
 	@Transactional(readOnly = true)
-	protected FamilyDto updateBuilderFamily(FamilyDto familyDto, PersonDto currentPersonDto) {
-		var familyUpdate = familyMapper.mapEntityToDto(
-				findById(familyDto.getFamilyId(), currentPersonDto.getPersonId())
-		);
-		var violations = validateAnnotation(familyDto);
-		if (!violations.isEmpty()) {
-			throw new IllegalArgumentException(violations.toString());
-		}
-		validator.validate(familyDto);
+	protected FamilyDto builderFamilyToUpdate(FamilyDto familyDto) {
+		var familyUpdate = familyMapper.mapEntityToDto(findById(familyDto.getFamilyId()));
 		familyUpdate.setFamilyName(familyDto.getFamilyName());
 		return familyUpdate;
 	}
 
 	@Transactional
 	@Override
-	public void delete(FamilyDto familyDto,
-					   PersonDto currentPersonDto) { // тут еще и удаление участников должно быть
-		var familyToDelete = findById(
-				familyMapper.mapDtoToEntityLight(familyDto).getFamilyId(),
-				personMapper.mapDtoToEntityLight(currentPersonDto).getPersonId()
-		);
-		familyRepository.delete(familyToDelete);
+	public void delete(FamilyDto familyDto) { //TODO тут еще и удаление участников должно быть
+		var familyToDelete = findById(familyDto.getFamilyId());
+		familyRepository.deleteById(familyToDelete.getFamilyId());
 	}
 }

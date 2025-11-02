@@ -1,0 +1,11 @@
+${AnsiColor.BLUE},------.,--.                             ,--.        ,--. ,--.   ,--.
+${AnsiColor.BLUE}|  .---'`--',--,--,  ,--,--.,--,--, ,---.`--' ,--,--.|  | |   `.'   | ,--,--.,--,--,  ,--,--. ,---.  ,---. ,--.--.
+${AnsiColor.BLUE}|  `--, ,--.|      \' ,-.  ||      \ .--',--.' ,-.  ||  | |  |'.'|  |' ,-.  ||      \' ,-.  || .-. || .-. :|  .--'
+${AnsiColor.BLUE}|  |`   |  ||  ||  |\ '-'  ||  ||  \ `--.|  |\ '-'  ||  | |  |   |  |\ '-'  ||  ||  |\ '-'  |' '-' '\   --.|  |
+${AnsiColor.BLUE}`--'    `--'`--''--' `--`--'`--''--'`---'`--' `--`--'`--' `--'   `--' `--`--'`--''--' `--`--'.`-  /  `----'`--'
+${AnsiColor.BLUE}                                                                                           `---'${AnsiColor.DEFAULT}
+Приложение: ${AnsiColor.BLUE}${spring.application.name}${AnsiColor.DEFAULT}  v.${AnsiColor.BLUE}${spring.application.version}${AnsiColor.DEFAULT}
+Разработчик: ${AnsiColor.BLUE}${spring.application.developer}${AnsiColor.DEFAULT}
+Активный профиль: ${AnsiColor.BLUE}${spring.profiles.active}${AnsiColor.DEFAULT}
+Порт сервера: ${AnsiColor.BLUE}${server.port}${AnsiColor.DEFAULT}
+Powered by Spring Boot ${AnsiColor.GREEN}${spring-boot.version}${AnsiColor.DEFAULT}

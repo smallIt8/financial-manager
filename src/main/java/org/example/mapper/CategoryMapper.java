@@ -1,58 +1,32 @@
 package org.example.mapper;
 
-import lombok.RequiredArgsConstructor;
 import org.example.model.dto.CategoryDto;
 import org.example.model.entity.Category;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 
 import java.util.List;
 
-@RequiredArgsConstructor
-@Component
-public class CategoryMapper {
+@Mapper(componentModel = "spring", uses = {PersonMapper.class})
+public interface CategoryMapper {
 
-	private final PersonMapper personMapper;
+	List<CategoryDto> mapEntityToDtoList(List<Category> categories);
 
-	public List<CategoryDto> mapEntityToDtoList(List<Category> categories) {
-		return categories.stream()
-				.map(this::mapEntityToDto)
-				.toList();
-	}
+	@Mapping(source = "creator", target = "creatorDto", qualifiedByName = "mapEntityToDtoLight")
+	CategoryDto mapEntityToDto(Category category);
 
-	public CategoryDto mapEntityToDto(Category category) {
-		return CategoryDto.builder()
-				.categoryId(category.getCategoryId())
-				.categoryName(category.getCategoryName())
-				.type(category.getType())
-				.creatorDto(personMapper.mapEntityToDtoLight(category.getCreator()))
-				.build();
-	}
+	@Named("mapEntityToDtoLight")
+	@Mapping(target = "type", ignore = true)
+	@Mapping(target = "creatorDto", ignore = true)
+	CategoryDto mapEntityToDtoLight(Category category);
 
-	public CategoryDto mapEntityToDtoLight(Category category) {
-		return CategoryDto.builder()
-				.categoryId(category.getCategoryId())
-				.categoryName(category.getCategoryName())
-				.build();
-	}
+	@Mapping(source = "creatorDto", target = "creator", qualifiedByName = "mapDtoToEntityLight")
+	Category mapDtoToEntity(CategoryDto categoryDto);
 
-	public List<Category> mapDtoToEntityList(List<CategoryDto> categoriesDto) {
-		return categoriesDto.stream()
-				.map(this::mapDtoToEntity)
-				.toList();
-	}
-
-	public Category mapDtoToEntity(CategoryDto categoryDto) {
-		return Category.builder()
-				.categoryId(categoryDto.getCategoryId())
-				.categoryName(categoryDto.getCategoryName())
-				.type(categoryDto.getType())
-				.creator(personMapper.mapDtoToEntityLight(categoryDto.getCreatorDto()))
-				.build();
-	}
-
-	public Category mapDtoToEntityLight(CategoryDto categoryDto) {
-		return Category.builder()
-				.categoryId(categoryDto.getCategoryId())
-				.build();
-	}
+	@Named("mapDtoToEntityLight")
+	@Mapping(target = "categoryName", ignore = true)
+	@Mapping(target = "type", ignore = true)
+	@Mapping(target = "creator", ignore = true)
+	Category mapDtoToEntityLight(CategoryDto categoryDto);
 }

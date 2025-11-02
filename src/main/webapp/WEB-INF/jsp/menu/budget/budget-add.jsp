@@ -9,6 +9,7 @@
         <div style="text-align: left;">
             <h1 style="text-align: center;">Установить бюджет на категорию:</h1>
             <form action="${pageContext.request.contextPath}/api/V1/budgets/add" method="post">
+                <input type="hidden" name="creatorDto.personId" value="${currentPersonDto.personId}"/>
                 <div>
                     <label>Имя бюджета:
                         <input type="text" name="budgetName" value="${budget.budgetName}" required/>

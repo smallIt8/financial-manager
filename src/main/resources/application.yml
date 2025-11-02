@@ -1,4 +1,11 @@
+server:
+  port: 8080
+
 spring:
+  application:
+    name: Financial Manager
+    version: 1.0.0
+    developer: "Iliya Lukyanov"
   datasource:
     url: jdbc:postgresql://localhost:5432/financial_manager
     username: postgres
@@ -19,14 +26,7 @@ spring:
   liquibase:
     change-log: db/db.changelog-master.xml
   profiles:
-    active: dev
-
-
-
-
-server:
-  port: 8080
-  address: localhost
+    active: dev-mvc
 
 springdoc:
   swagger-ui:
@@ -36,7 +36,7 @@ logging:
   level:
     root: info
     org:
-      hibernate:
+      hibernate: info
       tool:
         schema: debug
       springframework:

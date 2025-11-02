@@ -9,21 +9,23 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.example.validator.annotation.FinancialGoalInfoValid;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import static org.example.util.constant.ErrorMessageConstant.WARNING_ENTER_FINANCIAL_GOAL_NAME_MESSAGE;
-import static org.example.util.constant.ErrorMessageConstant.WARNING_FINANCIAL_GOAL_END_DATE_NOT_CURRENT_OR_FUTURE_MESSAGE;
-import static org.example.util.constant.ErrorMessageConstant.WARNING_FINANCIAL_GOAL_END_DATE_NOT_NULL_MESSAGE;
-import static org.example.util.constant.ErrorMessageConstant.WARNING_FINANCIAL_GOAL_ENTER_TARGET_AMOUNT_MESSAGE;
-import static org.example.util.constant.ErrorMessageConstant.WARNING_FINANCIAL_GOAL_NAME_NOT_NULL_MESSAGE;
-import static org.example.util.constant.ErrorMessageConstant.WARNING_FINANCIAL_GOAL_TARGET_AMOUNT_NOT_NULL_MESSAGE;
-import static org.example.util.constant.RegexConstant.FINANCIAL_GOAL_NAME_REGEX;
+import static org.example.exception.constant.RegexConstant.FINANCIAL_GOAL_NAME_REGEX;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_ENTER_FINANCIAL_GOAL_NAME_MESSAGE;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_FINANCIAL_GOAL_END_DATE_NOT_CURRENT_OR_FUTURE_MESSAGE;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_FINANCIAL_GOAL_END_DATE_NOT_NULL_MESSAGE;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_FINANCIAL_GOAL_ENTER_TARGET_AMOUNT_MESSAGE;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_FINANCIAL_GOAL_NAME_NOT_NULL_MESSAGE;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_FINANCIAL_GOAL_TARGET_AMOUNT_NOT_NULL_MESSAGE;
 
 @Data
 @Builder
+@FinancialGoalInfoValid
 @NoArgsConstructor
 @AllArgsConstructor
 public class FinancialGoalDto {
@@ -31,7 +33,8 @@ public class FinancialGoalDto {
 	private UUID financialGoalId;
 
 	@NotBlank(message = WARNING_FINANCIAL_GOAL_NAME_NOT_NULL_MESSAGE)
-	@Pattern(regexp = FINANCIAL_GOAL_NAME_REGEX,
+	@Pattern(
+			regexp = FINANCIAL_GOAL_NAME_REGEX,
 			message = WARNING_ENTER_FINANCIAL_GOAL_NAME_MESSAGE
 	)
 	private String financialGoalName;

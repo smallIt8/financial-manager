@@ -7,17 +7,17 @@ import org.example.model.entity.Family;
 import java.util.List;
 import java.util.UUID;
 
-public interface FamilyService extends ComponentService<FamilyDto, Family, PersonDto, UUID> {
+public interface FamilyService extends ComponentService<FamilyDto, Family, UUID> {
 
-	Family findByIdWithoutOwner(UUID familyId);
+	Family findByIdWithoutCheckingOwner(UUID familyId);
 
-	List<FamilyDto> findAllFamiliesByCreator(PersonDto currentPersonDto);
+	List<FamilyDto> findAllFamiliesByJoinedMember();
 
-	List<PersonDto> findAllMembersExceptCurrent(FamilyDto familyDto, PersonDto currentPersonDto);
+	List<PersonDto> findAllMembersExceptCurrent(FamilyDto familyDto);
 
-	void  addMember(String email, FamilyDto familyDto, PersonDto currentPersonDto);
+	void  addMember(String email, FamilyDto familyDto);
 
-	void  removeMember(PersonDto membersDto, FamilyDto familyDto, PersonDto currentPersonDto);
+	void  removeMember(PersonDto membersDto, FamilyDto familyDto);
 
-	void exitFamily(FamilyDto familyDto, PersonDto currentPersonDto);
+	void exitFamily(FamilyDto familyDto);
 }

@@ -9,6 +9,7 @@
         <div style="text-align: left;">
             <h1 style="text-align: center;">Создание новой категории:</h1>
             <form action="${pageContext.request.contextPath}/api/V1/categories/add" method="post">
+                <input type="hidden" name="creatorDto.personId" value="${currentPersonDto.personId}"/>
                 <div>
                     <label>Имя категории:
                         <input type="text" name="categoryName" value="${category.categoryName}" required/>

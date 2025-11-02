@@ -1,29 +1,25 @@
 package org.example.service.impl;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.mapper.PersonMapper;
+import org.example.exception.EntityNotFoundException;
+import org.example.exception.EntitySecurityException;
 import org.example.mapper.TransactionMapper;
-import org.example.model.dto.PersonDto;
 import org.example.model.dto.TransactionDto;
 import org.example.model.entity.Transaction;
 import org.example.repository.TransactionRepository;
+import org.example.security.context.SecurityPersonContext;
 import org.example.service.TransactionService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.example.util.ValidationDtoUtil.validateAnnotation;
-import static org.example.util.constant.ErrorMessageConstant.ERROR_ACCESS_TRANSACTION_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.EMPTY_LIST_TRANSACTION_BY_PERSON_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.NOT_FOUND_TRANSACTION_MESSAGE;
+import static org.example.exception.constant.message.EmptyMessageConstant.EMPTY_LIST_TRANSACTION_BY_PERSON_MESSAGE;
+import static org.example.exception.constant.message.ErrorMessageConstant.ERROR_ACCESS_TRANSACTION_MESSAGE;
+import static org.example.exception.constant.message.NotFoundMessageConstant.NOT_FOUND_TRANSACTION_MESSAGE;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -32,7 +28,7 @@ public class TransactionServiceImpl implements TransactionService {
 
 	private final TransactionRepository transactionRepository;
 	private final TransactionMapper transactionMapper;
-	private final PersonMapper personMapper;
+	private final SecurityPersonContext securityPersonContext;
 
 	@Transactional
 	@Override
@@ -42,64 +38,29 @@ public class TransactionServiceImpl implements TransactionService {
 		return transactionMapper.mapEntityToDto(transactionEntity);
 	}
 
-	@Transactional
-	@Override
-	public Map<TransactionDto, String> saveBatch(List<TransactionDto> transactionsDto) {
-		Map<TransactionDto, String> errors = new LinkedHashMap<>();
-		List<Transaction> transactionsSuccess = new ArrayList<>();
-		int batchSize = 10;
-
-		for (var transactionDto : transactionsDto) {
-			try {
-				var validTransaction = buildTransaction(transactionDto);
-				transactionsSuccess.add(transactionMapper.mapDtoToEntity(validTransaction));
-				if (transactionsSuccess.size() >= batchSize) {
-					transactionRepository.saveAll(transactionsSuccess);
-					transactionsSuccess.clear();
-				}
-			} catch (RuntimeException e) {
-				log.error("Ошибка при создании транзакции '{}' в пакете: '{}'",
-						  transactionDto.getTransactionName(),
-						  e.getMessage());
-				errors.put(transactionDto, e.getMessage());
-			}
-		}
-		if (!transactionsSuccess.isEmpty()) {
-			transactionRepository.saveAll(transactionsSuccess);
-			log.info("Успешно добавленные транзакции: '{}'", transactionsSuccess.size());
-		}
-		log.info("Пакет транзакций обработан, успешно: '{}',  количество ошибок: '{}'",
-				 transactionsSuccess.size(),
-				 errors.size());
-		transactionsSuccess.clear();
-		return errors;
-	}
-
 	private TransactionDto buildTransaction(TransactionDto transactionDto) {
-		var violations = validateAnnotation(transactionDto);
-		if (!violations.isEmpty()) {
-			throw new IllegalArgumentException(violations.toString());
-		}
+		var currentPersonDto = securityPersonContext.getCurrentPerson();
 		return TransactionDto.builder()
 							 .transactionId(UUID.randomUUID())
 							 .transactionName(transactionDto.getTransactionName())
 							 .type(transactionDto.getType())
 							 .categoryDto(transactionDto.getCategoryDto())
 							 .amount(transactionDto.getAmount())
-							 .creatorDto(transactionDto.getCreatorDto())
+							 .creatorDto(currentPersonDto)
 							 .transactionDate(transactionDto.getTransactionDate())
 							 .build();
 	}
 
 	@Transactional(readOnly = true)
 	@Override
-	public Transaction findById(UUID transactionId, UUID currentPersonId) {
+	public Transaction findById(UUID transactionId) {
+		var currentPersonId = securityPersonContext.getCurrentPersonId();
 		var transactionEntity = transactionRepository.findByTransactionId(transactionId)
 													 .orElseThrow(() -> new EntityNotFoundException(
 															 String.format(NOT_FOUND_TRANSACTION_MESSAGE,
 																		   transactionId)));
 		if (!transactionEntity.getCreator().getPersonId().equals(currentPersonId)) {
-			throw new SecurityException(
+			throw new EntitySecurityException(
 					String.format(ERROR_ACCESS_TRANSACTION_MESSAGE, transactionId, currentPersonId));
 		}
 		return transactionEntity;
@@ -107,34 +68,29 @@ public class TransactionServiceImpl implements TransactionService {
 
 	@Transactional(readOnly = true)
 	@Override
-	public List<TransactionDto> findAll(PersonDto currentPersonDto) {
-		var transactions = transactionRepository.findAllByCreatorPersonId(currentPersonDto.getPersonId());
+	public List<TransactionDto> findAll() {
+		var currentPersonId = securityPersonContext.getCurrentPersonId();
+		var transactions = transactionRepository.findAllByCreatorPersonId(currentPersonId);
 		if (transactions.isEmpty()) {
-			throw new IllegalArgumentException(
-					String.format(EMPTY_LIST_TRANSACTION_BY_PERSON_MESSAGE, currentPersonDto.getPersonId()));
+			throw new EntityNotFoundException(
+					String.format(EMPTY_LIST_TRANSACTION_BY_PERSON_MESSAGE, currentPersonId));
 		}
 		return transactionMapper.mapEntityToDtoList(transactions);
 	}
 
 	@Transactional
 	@Override
-	public Optional<TransactionDto> update(TransactionDto transactionDto, PersonDto currentPersonDto) {
+	public Optional<TransactionDto> update(TransactionDto transactionDto) {
 		var transactionUpdate = transactionMapper.mapDtoToEntity(
-				updateBuilderTransaction(transactionDto, currentPersonDto)
+				builderTransactionToUpdate(transactionDto)
 		);
 		transactionRepository.save(transactionUpdate);
 		return Optional.of(transactionMapper.mapEntityToDto(transactionUpdate));
 	}
 
 	@Transactional(readOnly = true)
-	protected TransactionDto updateBuilderTransaction(TransactionDto transactionDto, PersonDto currentPersonDto) {
-		var transactionUpdate = transactionMapper.mapEntityToDto(
-				findById(transactionDto.getTransactionId(), currentPersonDto.getPersonId())
-		);
-		var violations = validateAnnotation(transactionDto);
-		if (!violations.isEmpty()) {
-			throw new IllegalArgumentException(violations.toString());
-		}
+	protected TransactionDto builderTransactionToUpdate(TransactionDto transactionDto) {
+		var transactionUpdate = transactionMapper.mapEntityToDto(findById(transactionDto.getTransactionId()));
 		transactionUpdate.setTransactionName(transactionDto.getTransactionName());
 		transactionUpdate.setType(transactionDto.getType());
 		transactionUpdate.setCategoryDto(transactionDto.getCategoryDto());
@@ -145,11 +101,8 @@ public class TransactionServiceImpl implements TransactionService {
 
 	@Transactional
 	@Override
-	public void delete(TransactionDto transactionDto, PersonDto currentPersonDto) {
-		var transactionToDelete = findById(
-				transactionMapper.mapDtoToEntityLight(transactionDto).getTransactionId(),
-				personMapper.mapDtoToEntityLight(currentPersonDto).getPersonId()
-		);
-		transactionRepository.delete(transactionToDelete);
+	public void delete(TransactionDto transactionDto) {
+		var transactionToDelete = findById(transactionDto.getTransactionId());
+		transactionRepository.deleteById(transactionToDelete.getTransactionId());
 	}
 }

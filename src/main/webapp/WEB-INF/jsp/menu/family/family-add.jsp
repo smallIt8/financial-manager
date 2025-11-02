@@ -9,6 +9,7 @@
         <div style="text-align: left;">
             <h1 style="text-align: center;">Создание новой семейной группы:</h1>
             <form action="${pageContext.request.contextPath}/api/V1/families/add" method="post">
+                <input type="hidden" name="creatorDto.personId" value="${currentPersonDto.personId}"/>
                 <div>
                     <label>Имя семейной группы:
                         <input type="text" name="familyName" value="${family.familyName}" required/>

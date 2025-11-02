@@ -1,50 +1,31 @@
 package org.example.mapper;
 
-import lombok.RequiredArgsConstructor;
 import org.example.model.dto.BudgetDto;
 import org.example.model.entity.Budget;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 
 import java.util.List;
 
-@RequiredArgsConstructor
-@Component
-public class BudgetMapper {
+@Mapper(componentModel = "spring", uses = {CategoryMapper.class, PersonMapper.class})
+public interface BudgetMapper {
 
-	private final CategoryMapper categoryMapper;
-	private final PersonMapper personMapper;
+	List<BudgetDto> mapEntityToDtoList(List<Budget> budgets);
 
-	public List<BudgetDto> mapEntityToDtoList(List<Budget> budgets) {
-		return budgets.stream()
-				.map(this::mapEntityToDto)
-				.toList();
-	}
+	@Mapping(source = "category", target = "categoryDto", qualifiedByName = "mapEntityToDtoLight")
+	@Mapping(source = "creator", target = "creatorDto", qualifiedByName = "mapEntityToDtoLight")
+	BudgetDto mapEntityToDto(Budget budget);
 
-	public BudgetDto mapEntityToDto(Budget budget) {
-		return BudgetDto.builder()
-				.budgetId(budget.getBudgetId())
-				.budgetName(budget.getBudgetName())
-				.categoryDto(categoryMapper.mapEntityToDtoLight(budget.getCategory()))
-				.limit(budget.getLimit())
-				.period(budget.getPeriod())
-				.creatorDto(personMapper.mapEntityToDtoLight(budget.getCreator()))
-				.build();
-	}
+	@Mapping(source = "categoryDto", target = "category", qualifiedByName = "mapDtoToEntityLight")
+	@Mapping(source = "creatorDto", target = "creator", qualifiedByName = "mapDtoToEntityLight")
+	Budget mapDtoToEntity(BudgetDto budgetDto);
 
-	public Budget mapDtoToEntity(BudgetDto budgetDto) {
-		return Budget.builder()
-				.budgetId(budgetDto.getBudgetId())
-				.budgetName(budgetDto.getBudgetName())
-				.category(categoryMapper.mapDtoToEntityLight(budgetDto.getCategoryDto()))
-				.limit(budgetDto.getLimit())
-				.period(budgetDto.getPeriod())
-				.creator(personMapper.mapDtoToEntityLight(budgetDto.getCreatorDto()))
-				.build();
-	}
-
-	public Budget mapDtoToEntityLight(BudgetDto budgetDto) {
-		return Budget.builder()
-				.budgetId(budgetDto.getBudgetId())
-				.build();
-	}
+	@Named("mapDtoToEntityLight")
+	@Mapping(target = "budgetName", ignore = true)
+	@Mapping(target = "category", ignore = true)
+	@Mapping(target = "limit", ignore = true)
+	@Mapping(target = "period", ignore = true)
+	@Mapping(target = "creator", ignore = true)
+	Budget mapDtoToEntityLight(BudgetDto budgetDto);
 }

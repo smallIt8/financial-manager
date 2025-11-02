@@ -16,4 +16,11 @@ public enum CategoryType {
 	public String toString() {
 		return typeName;
 	}
+
+	public static CategoryType convretToCategoryType(TransactionType type) {
+		return switch (type) {
+			case EXPENSE -> EXPENSE;
+			case INCOME -> INCOME;
+		};
+	}
 }

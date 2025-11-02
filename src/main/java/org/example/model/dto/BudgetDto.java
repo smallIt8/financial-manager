@@ -11,22 +11,24 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.example.util.DateConverterUtil;
+import org.example.validator.annotation.BudgetInfoValid;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.UUID;
 
-import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_ENTER_LIMIT_MESSAGE;
-import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_LIMIT_NOT_NULL_MESSAGE;
-import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_NAME_NOT_NULL_MESSAGE;
-import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_PERIOD_NOT_CURRENT_OR_FUTURE_MESSAGE;
-import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_PERIOD_NOT_NULL_MESSAGE;
-import static org.example.util.constant.ErrorMessageConstant.WARNING_BUDGET_SELECT_CATEGORY_NOT_NULL_MESSAGE;
-import static org.example.util.constant.ErrorMessageConstant.WARNING_ENTER_BUDGET_NAME_MESSAGE;
-import static org.example.util.constant.RegexConstant.BUDGET_NAME_REGEX;
+import static org.example.exception.constant.RegexConstant.BUDGET_NAME_REGEX;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_BUDGET_ENTER_LIMIT_MESSAGE;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_BUDGET_LIMIT_NOT_NULL_MESSAGE;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_BUDGET_NAME_NOT_NULL_MESSAGE;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_BUDGET_PERIOD_NOT_CURRENT_OR_FUTURE_MESSAGE;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_BUDGET_PERIOD_NOT_NULL_MESSAGE;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_BUDGET_SELECT_CATEGORY_NOT_NULL_MESSAGE;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_ENTER_BUDGET_NAME_MESSAGE;
 
 @Data
 @Builder
+@BudgetInfoValid
 @NoArgsConstructor
 @AllArgsConstructor
 public class BudgetDto {

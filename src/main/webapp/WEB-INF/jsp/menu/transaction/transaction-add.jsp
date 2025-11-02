@@ -9,6 +9,7 @@
         <div style="text-align: left;">
             <h1 style="text-align: center;">Добавление новой транзакции:</h1>
             <form action="${pageContext.request.contextPath}/api/V1/transactions/add" method="post">
+                <input type="hidden" name="creatorDto.personId" value="${currentPersonDto.personId}"/>
                 <div>
                     <label>Имя транзакции:
                         <input type="text" name="name" value="${transaction.transactionName}" required/>

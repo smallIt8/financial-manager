@@ -1,53 +1,34 @@
 package org.example.mapper;
 
-import lombok.RequiredArgsConstructor;
 import org.example.model.dto.FamilyDto;
 import org.example.model.entity.Family;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 
 import java.util.List;
 
-@RequiredArgsConstructor
-@Component
-public class FamilyMapper {
+@Mapper(componentModel = "spring", uses = {PersonMapper.class})
+public interface FamilyMapper {
 
-	private final PersonMapper personMapper;
+	List<FamilyDto> mapEntityToDtoList(List<Family> families);
 
-	public List<FamilyDto> mapEntityToDtoList(List<Family> families) {
-		return families.stream()
-					   .map(this::mapEntityToDto)
-					   .toList();
-	}
+	@Mapping(source = "creator", target = "creatorDto")
+	@Mapping(source = "members", target = "membersDto")
+	FamilyDto mapEntityToDto(Family family);
 
-	public FamilyDto mapEntityToDto(Family family) {
-		return FamilyDto.builder()
-						.familyId(family.getFamilyId())
-						.familyName(family.getFamilyName())
-						.creatorDto(personMapper.mapEntityToDto(family.getCreator()))
-						.membersDto(personMapper.mapEntityToDtoList(family.getMembers()))
-						.build();
-	}
+	@Named("mapEntityToDtoLight")
+	@Mapping(source = "creator", target = "creatorDto", qualifiedByName = "mapEntityToDtoLight")
+	@Mapping(target = "membersDto", ignore = true)
+	FamilyDto mapEntityToDtoLight(Family family);
 
-	public FamilyDto mapEntityToDtoLight(Family family) {
-		return FamilyDto.builder()
-						.familyId(family.getFamilyId())
-						.familyName(family.getFamilyName())
-						.creatorDto(personMapper.mapEntityToDtoLight(family.getCreator()))
-						.build();
-	}
+	@Mapping(source = "creatorDto", target = "creator")
+	@Mapping(source = "membersDto", target = "members")
+	Family mapDtoToEntity(FamilyDto familyDto);
 
-	public Family mapDtoToEntity(FamilyDto familyDto) {
-		return Family.builder()
-					 .familyId(familyDto.getFamilyId())
-					 .familyName(familyDto.getFamilyName())
-					 .creator(personMapper.mapDtoToEntity(familyDto.getCreatorDto()))
-					 .members(personMapper.mapDtoToEntityList(familyDto.getMembersDto()))
-					 .build();
-	}
-
-	public Family mapDtoToEntityLight(FamilyDto familyDto) {
-		return Family.builder()
-					 .familyId(familyDto.getFamilyId())
-					 .build();
-	}
+	@Named("mapDtoToEntityLight")
+	@Mapping(target = "creator", ignore = true)
+	@Mapping(target = "members", ignore = true)
+	@Mapping(target = "familyName", ignore = true)
+	Family mapDtoToEntityLight(FamilyDto familyDto);
 }

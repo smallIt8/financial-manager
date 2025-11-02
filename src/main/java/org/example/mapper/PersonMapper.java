@@ -1,70 +1,40 @@
 package org.example.mapper;
 
-import lombok.RequiredArgsConstructor;
 import org.example.model.dto.PersonDto;
-import org.example.model.dto.PersonLoginDto;
 import org.example.model.entity.Person;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 
-import java.util.ArrayList;
 import java.util.List;
 
-@RequiredArgsConstructor
-@Component
-public class PersonMapper {
+@Mapper(componentModel = "spring")
+public interface PersonMapper {
 
-	public List<PersonDto> mapEntityToDtoList(List<Person> persons) {
-		if (persons == null) return new ArrayList<>();
-		return persons.stream()
-					   .map(this::mapEntityToDtoLight)
-					   .toList();
-	}
+	List<PersonDto> mapEntityToDtoList(List<Person> persons);
+	PersonDto mapEntityToDto(Person person);
 
-	public PersonDto mapEntityToDto(Person person) {
-		return PersonDto.builder()
-				.personId(person.getPersonId())
-				.userName(person.getUserName())
-				.firstName(person.getFirstName())
-				.lastName(person.getLastName())
-				.email(person.getEmail())
-				.build();
-	}
+	@Named("mapEntityToDtoLight")
+	@Mapping(target = "userName", ignore = true)
+	@Mapping(target = "password", ignore = true)
+	@Mapping(target = "firstName", ignore = true)
+	@Mapping(target = "lastName", ignore = true)
+	@Mapping(target = "email", ignore = true)
+	PersonDto mapEntityToDtoLight(Person person);
 
-	public PersonDto mapEntityToDtoLight(Person person) {
-		return PersonDto.builder()
-				.personId(person.getPersonId())
-				.build();
-	}
+	List<Person> mapDtoToEntityList(List<PersonDto> personsDto);
 
-	public List<Person> mapDtoToEntityList(List<PersonDto> personsDto) {
-		if (personsDto == null) return new ArrayList<>();
-		return personsDto.stream()
-						 .map(this::mapDtoToEntityLight)
-						 .toList();
-	}
+	@Mapping(target = "families", ignore = true)
+	@Mapping(target = "createDate", ignore = true)
+	Person mapDtoToEntity(PersonDto personsDto);
 
-	public Person mapDtoToEntity(PersonDto personDto) {
-		return Person.builder()
-				.personId(personDto.getPersonId())
-				.userName(personDto.getUserName())
-				.password(personDto.getPassword())
-				.firstName(personDto.getFirstName())
-				.lastName(personDto.getLastName())
-				.email(personDto.getEmail())
-				.build();
-	}
-
-	public Person mapDtoToEntityLight(PersonDto personDto) {
-		return Person.builder()
-				.personId(personDto.getPersonId())
-				.build();
-	}
-
-	public Person mapLoginDtoToEntity(PersonLoginDto loginDto) {
-		return Person.builder()
-				.userName(loginDto.userName())
-				.password(loginDto.password()) // сюда мы положим raw password для проверки
-				.build();
-	}
-
+	@Named("mapDtoToEntityLight")
+	@Mapping(target = "userName", ignore = true)
+	@Mapping(target = "password", ignore = true)
+	@Mapping(target = "firstName", ignore = true)
+	@Mapping(target = "lastName", ignore = true)
+	@Mapping(target = "email", ignore = true)
+	@Mapping(target = "families", ignore = true)
+	@Mapping(target = "createDate", ignore = true)
+	Person mapDtoToEntityLight(PersonDto personDto);
 }

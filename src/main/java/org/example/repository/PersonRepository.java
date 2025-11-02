@@ -10,7 +10,7 @@ import java.util.UUID;
 @Repository
 public interface PersonRepository extends JpaRepository<Person, UUID> {
 
-	Optional<Person> findByUserName(String userName);
+	Optional<Person> findByUserNameIgnoreCase(String userName);
 
 	Optional<Person> findByEmail(String email);
 

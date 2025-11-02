@@ -58,7 +58,8 @@
                                  baseColumnNames="person_id"
                                  constraintName="category_person_id_fk"
                                  referencedTableName="person"
-                                 referencedColumnNames="person_id"/>
+                                 referencedColumnNames="person_id"
+                                 onDelete="CASCADE"/>
         <addUniqueConstraint tableName="category"
                              columnNames="category_name, person_id"
                              constraintName="unique_category_per_category_name_per_person_key"/>

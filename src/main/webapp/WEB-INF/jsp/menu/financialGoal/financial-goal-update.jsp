@@ -42,6 +42,7 @@
                             <span style="color: orange;">${financialGoal.financialGoalName}</span></h3>
                         <form action="${pageContext.request.contextPath}/api/V1/financial-goals/update" method="post">
                             <input type="hidden" name="financialGoalId" value="${financialGoal.financialGoalId}"/>
+                            <input type="hidden" name="creatorDto.personId" value="${currentPersonDto.personId}"/>
                             <div>
                                 <label>Имя долгосрочной финансовой цели:
                                     <input type="text" name="financialGoalName" value="${financialGoal.financialGoalName}" required/>

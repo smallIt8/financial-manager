@@ -26,9 +26,9 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.example.util.constant.ErrorMessageConstant.ERROR_ACCESS_CATEGORY_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.EMPTY_LIST_CATEGORY_BY_PERSON_MESSAGE;
-import static org.example.util.constant.InfoMessageConstant.NOT_FOUND_CATEGORY_MESSAGE;
+import static org.example.exception.constant.message.EmptyMessageConstant.EMPTY_LIST_CATEGORY_BY_PERSON_MESSAGE;
+import static org.example.exception.constant.message.ErrorMessageConstant.ERROR_ACCESS_CATEGORY_MESSAGE;
+import static org.example.exception.constant.message.NotFoundMessageConstant.NOT_FOUND_CATEGORY_MESSAGE;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;

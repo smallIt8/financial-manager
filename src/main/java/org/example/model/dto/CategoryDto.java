@@ -7,15 +7,17 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.example.model.entity.CategoryType;
+import org.example.validator.annotation.CategoryInfoValid;
 
 import java.util.UUID;
 
-import static org.example.util.constant.ErrorMessageConstant.WARNING_CATEGORY_NAME_NOT_NULL_MESSAGE;
-import static org.example.util.constant.ErrorMessageConstant.WARNING_ENTER_CATEGORY_NAME_MESSAGE;
-import static org.example.util.constant.RegexConstant.CATEGORY_NAME_REGEX;
+import static org.example.exception.constant.RegexConstant.CATEGORY_NAME_REGEX;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_CATEGORY_NAME_NOT_NULL_MESSAGE;
+import static org.example.exception.constant.message.WarnMessageConstant.WARNING_ENTER_CATEGORY_NAME_MESSAGE;
 
 @Data
 @Builder
+@CategoryInfoValid
 @NoArgsConstructor
 @AllArgsConstructor
 public class CategoryDto {

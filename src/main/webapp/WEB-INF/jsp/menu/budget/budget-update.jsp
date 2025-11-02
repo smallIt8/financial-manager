@@ -41,7 +41,8 @@
                     <c:otherwise>
                         <h3>Обновление бюджета: <span style="color: orange;">${budget.budgetName}</span></h3>
                         <form action="${pageContext.request.contextPath}/api/V1/budgets/update" method="post">
-                            <input type="hidden" name="budgetId" value="${budget.budgetId}"/>
+                            <input type="hidden" name="budgetId" value="${budget.budgetId}"
+                            <input type="hidden" name="creatorDto.personId" value="${currentPersonDto.personId}"/>
                             <div>
                                 <label>Имя бюджета:
                                     <input type="text" name="name" value="${budget.budgetName}" required/>

@@ -3,79 +3,80 @@
 
 <html lang="ru,en">
     <head>
-        <title>Обновление данных пользователя</title>
+        <title>Меню обновления пользователя</title>
     </head>
     <body>
         <div style="text-align: left;">
-            <h1 style="text-align: center;">Обновление данных пользователя: <span style="color: blue;">${personName}</span></h1>
+            <h1 style="text-align: center;">Обновление данных пользователя:
+                <span style="color: blue;">${currentPersonDto.fullName}</span></h1>
             <div>
-                <c:if test="${action == 'update'}">
-                    <h3>Выберите необходимое действие:</h3>
-                    <form action="${pageContext.request.contextPath}/main-person" method="get">
-                        <input type="hidden" name="action" value="update-person"/>
-                        <button type="submit">Обновить данные пользователя</button>
-                    </form>
-                    <br/>
-                    <form action="${pageContext.request.contextPath}/main-person" method="get">
-                        <input type="hidden" name="action" value="update-password"/>
-                        <button type="submit">Обновить пароль пользователя</button>
-                    </form>
-                    <br/>
-                    <br/>
-                    <form action="${pageContext.request.contextPath}/main-person" method="get">
-                        <input type="hidden" name="action" value="back"/>
-                        <button type="submit">Вернуться назад</button>
-                    </form>
-                    <br/>
-                    <form action="${pageContext.request.contextPath}/logout" method="get">
-                        <button type="submit">Выйти из системы</button>
-                    </form>
-                    <br/>
-                </c:if>
-            </div>
+                <c:choose>
+                    <c:when test="${empty person}">
+                        <h3>Выберите необходимое действие:</h3>
+                        <form action="${pageContext.request.contextPath}/api/V1/main-person/update/${currentPersonDto.personId}" method="get">
+                            <button type="submit">Обновить данные пользователя</button>
+                        </form>
+                        <br/>
+                        <form action="${pageContext.request.contextPath}/api/V1/main-person/update-password" method="get">
+                            <button type="submit">Обновить пароль пользователя</button>
+                        </form>
+                        <br/>
+                        <br/>
+                        <form action="${pageContext.request.contextPath}/api/V1/main-person" method="get">
+                            <button type="submit">Вернуться назад</button>
+                        </form>
+                        <br/>
+                        <form action="${pageContext.request.contextPath}/api/V1/logout" method="get">
+                            <button type="submit">Выйти из системы</button>
+                        </form>
+                    </c:when>
 
-            <div>
-                <c:if test="${action == 'update-person'}">
-                    <h3>Обновление данных пользователя:</h3>
-                    <form action="${pageContext.request.contextPath}/main-person" method="post">
-                        <input type="hidden" name="action" value="updated-person"/>
-                        <div>
-                            <label>Имя:
-                                <input type="text" name="firstName" value="${person.firstName}" required/>
-                            </label>
-                        </div>
+                    <c:otherwise>
+                        <h3>Обновление данных пользователя:</h3>
+                        <form action="${pageContext.request.contextPath}/api/V1/main-person/update" method="post">
+                            <input type="hidden" name="personId" value="${currentPersonDto.personId}"/>
+                            <div>
+                                <label>Имя:
+                                    <input type="text" name="firstName" value="${currentPersonDto.firstName}" required/>
+                                </label>
+                                <c:if test="${not empty warns['firstName']}">
+                                    <c:forEach var="message" items="${warns['firstName']}">
+                                        <span style="color: red;">${message}</span><br/>
+                                    </c:forEach>
+                                </c:if>
+                            </div>
+                            <br/>
+                            <div>
+                                <label>Фамилия:
+                                    <input type="text" name="lastName" value="${currentPersonDto.lastName}" required/>
+                                </label>
+                                <c:if test="${not empty warns['lastName']}">
+                                    <c:forEach var="message" items="${warns['lastName']}">
+                                        <span style="color: red;">${message}</span><br/>
+                                    </c:forEach>
+                                </c:if>
+                            </div>
+                            <br/>
+                            <div>
+                                <label>Email:
+                                    <input type="email" name="email" value="${currentPersonDto.email}" required/>
+                                </label>
+                                <c:if test="${not empty warns['email']}">
+                                    <c:forEach var="message" items="${warns['email']}">
+                                        <span style="color: red;">${message}</span><br/>
+                                    </c:forEach>
+                                </c:if>
+                            </div>
+                            <br/>
+                            <button type="submit">Сохранить изменения</button>
+                        </form>
                         <br/>
-                        <div>
-                            <label>Фамилия:
-                                <input type="text" name="lastName" value="${person.lastName}" required/>
-                            </label>
-                        </div>
                         <br/>
-                        <div>
-                            <label>Email:
-                                <input type="email" name="email" value="${person.email}" required/>
-                            </label>
-                        </div>
-                        <br/>
-                        <button type="submit">Сохранить изменения</button>
-                    </form>
-                </c:if>
-            </div>
-
-            <div>
-                <c:if test="${action == 'update-password'}">
-                    <h3>Обновление пароля пользователя:</h3>
-                    <form action="${pageContext.request.contextPath}/main-person" method="post">
-                        <input type="hidden" name="action" value="updated-password"/>
-                        <div>
-                            <label for="password">Новый пароль:
-                            <input type="password" name="password" id="password" required/>
-                            </label>
-                        </div>
-                        <br/>
-                        <button type="submit">Сохранить пароль</button>
-                    </form>
-                </c:if>
+                        <form action="${pageContext.request.contextPath}/api/V1/main-person/update" method="get">
+                            <button type="submit">Отмена</button>
+                        </form>
+                    </c:otherwise>
+                </c:choose>
             </div>
         </div>
     </body>

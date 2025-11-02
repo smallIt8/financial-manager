@@ -41,6 +41,7 @@
                         <h3>Обновление семейной группы: <span style="color: orange;">${family.familyName}</span></h3>
                         <form action ="${pageContext.request.contextPath}/api/V1/families/update" method="post">
                             <input type="hidden" name="familyId" value="${family.familyId}"/>
+                            <input type="hidden" name="creatorDto.personId" value="${currentPersonDto.personId}"/>
                             <div>
                                 <label>Имя семейной группы:
                                     <input type="text" name="familyName" value="${family.familyName}" required/>

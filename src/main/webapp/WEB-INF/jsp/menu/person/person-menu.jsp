@@ -7,7 +7,7 @@
     </head>
     <body>
         <div style="text-align: left;">
-            <h1 style="text-align: center;">Кабинет пользователя: <span style="color: blue;">${personName}</span></h1>
+            <h1 style="text-align: center;">Кабинет пользователя: <span style="color: blue;">${currentPersonDto.fullName}</span></h1>
             <h3>Выберите необходимое действие:</h3>
             <div>
                 <form action="${pageContext.request.contextPath}/api/V1/transactions" method="get">

@@ -9,6 +9,7 @@
         <div style="text-align: left;">
             <h1 style="text-align: center;">Создание новой долгосрочной финансовой цели:</h1>
             <form action="${pageContext.request.contextPath}/api/V1/financial-goals/add" method="post">
+                <input type="hidden" name="creatorDto.personId" value="${currentPersonDto.personId}"/>
                 <div>
                     <label>Имя долгосрочной финансовой цели:
                         <input type="text" name="financialGoalName" value="${financialGoal.financialGoalName}" required/>
