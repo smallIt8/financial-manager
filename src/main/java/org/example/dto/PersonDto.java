@@ -29,6 +29,6 @@ public class PersonDto {
 	private List<FamilyDto> familiesDto;
 
 	public String getFullName() {
-		return firstName + " " + lastName + "\n";
+		return firstName + " " + lastName;
 	}
 }

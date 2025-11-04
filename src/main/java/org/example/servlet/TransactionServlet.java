@@ -7,30 +7,28 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.dto.CategoryDto;
 import org.example.dto.PersonDto;
 import org.example.dto.TransactionDto;
-import org.example.dto.CategoryDto;
 import org.example.mapper.TransactionMapper;
 import org.example.model.Transaction;
 import org.example.model.TransactionType;
 import org.example.service.TransactionService;
 import org.example.util.ValidationDtoUtil;
-import org.springframework.stereotype.Component;
-
-import java.util.*;
 
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
 
-import static org.example.util.ServletSessionUtil.presenceCurrentPersonDto;
-import static org.example.util.constant.InfoMessageConstant.WARNING_DELETE_TRANSACTION_MESSAGE;
 import static org.example.helper.jsp.JspHelper.getPath;
 import static org.example.helper.servlet.ServletHelper.actionGet;
+import static org.example.util.ServletSessionUtil.presenceCurrentPersonDto;
+import static org.example.util.constant.InfoMessageConstant.WARNING_DELETE_TRANSACTION_MESSAGE;
 
 @Slf4j
 @RequiredArgsConstructor
-@Component
 @WebServlet("/transact")
 public class TransactionServlet extends HttpServlet {
 
@@ -118,16 +116,16 @@ public class TransactionServlet extends HttpServlet {
 					req.getSession().removeAttribute("transactionWarns");
 				}
 
-					TransactionType typeForCategories = transactionDto.getType();
+				TransactionType typeForCategories = transactionDto.getType();
 
-					req.setAttribute("transaction", transactionDto);
-					req.setAttribute("includeFrom", "transact");
-					req.setAttribute("type", typeForCategories.name());
-					req.getRequestDispatcher("/category?action=list&type=" + typeForCategories)
-							.include(req, resp);
-					req.setAttribute("action", "update-transact");
-					req.getRequestDispatcher(getPath("transaction", "transaction-update"))
-							.forward(req, resp);
+				req.setAttribute("transaction", transactionDto);
+				req.setAttribute("includeFrom", "transact");
+				req.setAttribute("type", typeForCategories.name());
+				req.getRequestDispatcher("/category?action=list&type=" + typeForCategories)
+						.include(req, resp);
+				req.setAttribute("action", "update-transact");
+				req.getRequestDispatcher(getPath("transaction", "transaction-update"))
+						.forward(req, resp);
 			}
 			case "delete-transact" -> {
 				var transactionId = UUID.fromString(req.getParameter("transactionId"));
@@ -186,7 +184,7 @@ public class TransactionServlet extends HttpServlet {
 						resp.sendRedirect(req.getContextPath() + "/transact?action=add&type=" + type);
 						return;
 					}
-					transactionService.create(transactionAddDto);
+					transactionService.save(transactionAddDto);
 					resp.sendRedirect(req.getContextPath() + "/transact");
 				}
 				case "updated-transact" -> {
@@ -201,7 +199,8 @@ public class TransactionServlet extends HttpServlet {
 						var type = req.getParameter("type");
 
 						if (type == null) {
-							type = transactionUpdateDto.getType() != null ? transactionUpdateDto.getType().name() : "EXPENSE";
+							type = transactionUpdateDto.getType() !=
+									null ? transactionUpdateDto.getType().name() : "EXPENSE";
 						}
 
 						resp.sendRedirect(req.getContextPath() + "/transact?action=update-transact&transactionId="

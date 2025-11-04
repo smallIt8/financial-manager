@@ -4,25 +4,52 @@ spring:
     username: postgres
     password: admin
     driver-class-name: org.postgresql.Driver
-
-  mvc:
-   view:
-    prefix: /WEB-INF/jsp/
-
-
   jpa:
     hibernate:
       ddl-auto: validate
     show-sql: true
+    open-in-view: false
     properties:
       hibernate:
         format_sql: true
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-
+  mvc:
+    view:
+      prefix: /WEB-INF/jsp/
+      suffix: .jsp
+  liquibase:
+    change-log: db/db.changelog-master.xml
   profiles:
     active: application
 
 server:
-  port: 9090
+  port: 8080
   servlet:
     context-path: /financial-manager
+
+springdoc:
+  swagger-ui:
+    path: /swagger
+
+logging:
+  level:
+    root: info
+    org:
+      hibernate:
+      tool:
+        schema: debug
+      springframework:
+        boot: info
+        jmx: off
+        docker:
+          compose: off
+        jdbc: debug
+      example: debug
+    com:
+      zaxxer:
+        hikari: info
+    javax:
+      management: off
+    liquibase: info
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%35.35thread] %45.45logger{36} : %msg%n"
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss}){faint} %clr(%5p) %clr(  [%35.35thread]){faint} %clr(%45.45logger{39}){cyan} %clr(:){faint} %m%wEx%n"

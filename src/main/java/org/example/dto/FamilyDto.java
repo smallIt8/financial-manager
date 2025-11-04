@@ -10,7 +10,8 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 import java.util.UUID;
 
-import static org.example.util.constant.ErrorMessageConstant.*;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_ENTER_FAMILY_NAME_MESSAGE;
+import static org.example.util.constant.ErrorMessageConstant.WARNING_FAMILY_NAME_NOT_NULL_MESSAGE;
 import static org.example.util.constant.RegexConstant.FAMILY_NAME_REGEX;
 
 @Data
@@ -22,7 +23,8 @@ public class FamilyDto {
 	private UUID familyId;
 
 	@NotBlank(message = WARNING_FAMILY_NAME_NOT_NULL_MESSAGE)
-	@Pattern(regexp = FAMILY_NAME_REGEX,
+	@Pattern(
+			regexp = FAMILY_NAME_REGEX,
 			message = WARNING_ENTER_FAMILY_NAME_MESSAGE
 	)
 	private String familyName;

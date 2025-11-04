@@ -1,27 +1,20 @@
 package org.example.repository;
 
 import org.example.model.Person;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 import java.util.UUID;
 
-public interface PersonRepository {
+@Repository
+public interface PersonRepository extends JpaRepository<Person, UUID> {
 
-	Optional<Person> getPersonByUserName(String userName);
-
-	void create(Person person);
+	Optional<Person> findByUserName(String userName);
 
 	boolean existsByUserName(String userName);
 
 	boolean existsByEmail(String email);
 
-	Optional<Person> findById(UUID personId);
-
-	void update(Person currentPerson);
-
-	boolean updateEmailExistsByExclude(String email, UUID currentPersonId);
-
-	void updatePassword(Person currentPerson);
-
-	void delete(UUID currentPersonId);
+	boolean existsByEmailAndPersonIdNot(String email, UUID currentPersonId);
 }

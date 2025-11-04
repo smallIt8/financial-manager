@@ -14,21 +14,20 @@ import org.example.mapper.BudgetMapper;
 import org.example.model.Budget;
 import org.example.service.BudgetService;
 import org.example.util.ValidationDtoUtil;
-import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.YearMonth;
-import java.util.*;
+import java.util.Optional;
+import java.util.UUID;
 
-import static org.example.util.ServletSessionUtil.presenceCurrentPersonDto;
-import static org.example.util.constant.InfoMessageConstant.WARNING_DELETE_BUDGET_MESSAGE;
 import static org.example.helper.jsp.JspHelper.getPath;
 import static org.example.helper.servlet.ServletHelper.actionGet;
+import static org.example.util.ServletSessionUtil.presenceCurrentPersonDto;
+import static org.example.util.constant.InfoMessageConstant.WARNING_DELETE_BUDGET_MESSAGE;
 
 @Slf4j
 @RequiredArgsConstructor
-@Component
 @WebServlet("/budget")
 public class BudgetServlet extends HttpServlet {
 
@@ -183,7 +182,7 @@ public class BudgetServlet extends HttpServlet {
 						return;
 					}
 
-					budgetService.create(budgetAddDto);
+					budgetService.save(budgetAddDto);
 					resp.sendRedirect(req.getContextPath() + "/budget");
 				}
 				case "updated-budget" -> {
@@ -201,7 +200,9 @@ public class BudgetServlet extends HttpServlet {
 							type = "EXPENSE";
 						}
 
-						resp.sendRedirect(req.getContextPath() + "/budget?action=update-budget&budgetId=" + budgetId + "&type=" + type);
+						resp.sendRedirect(
+								req.getContextPath() + "/budget?action=update-budget&budgetId=" + budgetId + "&type=" +
+										type);
 						return;
 					}
 

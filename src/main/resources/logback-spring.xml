@@ -1,0 +1,29 @@
+<configuration>
+    <property name="LOG_PATH_PATTERN" value="E:/ITeen/Java/2. Java enterprise/financial-manager/src/main/logs"/>
+    <property name="LOG_NAME_PATTERN" value="app.log"/>
+    <springProperty name="LOG_FILE_PATTERN" source="logging.pattern.file"/>
+    <include resource="org/springframework/boot/logging/logback/base.xml"/>
+
+    <appender name="FILE_INFO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH_PATTERN}/${LOG_NAME_PATTERN}</file>
+        <append>true</append>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH_PATTERN}/app-%d{yyyy-MM-dd}-log.zip</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>INFO</level>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
+        </filter>
+
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>${LOG_FILE_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="FILE_INFO"/>
+    </root>
+</configuration>

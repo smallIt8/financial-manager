@@ -16,6 +16,5 @@ public class RegexConstant {
 	public static final String FAMILY_NAME_REGEX = "^[a-zA-Zа-яА-ЯёЁ]{2,50}$";
 
 	//TODO: Будет использовано в следующем ДЗ
-	public static final String UUID_REGEX = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$";
 	public static final String YES_OR_NO_REGEX = "^[yYnN]$";
 }

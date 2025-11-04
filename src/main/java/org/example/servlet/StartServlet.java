@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.dto.PersonDto;
 import org.example.service.PersonService;
-import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -18,7 +17,6 @@ import static org.example.helper.jsp.JspStartHelper.getPath;
 
 @Slf4j
 @RequiredArgsConstructor
-@Component
 @WebServlet("/start")
 public class StartServlet extends HttpServlet {
 
@@ -61,24 +59,18 @@ public class StartServlet extends HttpServlet {
 				req.getRequestDispatcher(getPath("auth-person"))
 						.forward(req, resp);
 			} catch (Exception e) {
-				log.error("Ошибка при авторизации в сервлете'{}'",
-						  e.getMessage(),
-						  e);
-				req.getRequestDispatcher(getPath("auth-person"))
-						.forward(req, resp);
+				log.error("Ошибка при авторизации в сервлете'{}'", e.getMessage(), e);
+				req.getRequestDispatcher(getPath("auth-person")).forward(req, resp);
 			}
 		} else if ("register".equals(action)) {
 			PersonDto personDto = buildPersonDto(req, true);
 			try {
-				personService.create(personDto);
+				personService.save(personDto);
 				req.getRequestDispatcher(getPath("auth-person"))
 						.forward(req, resp);
 			} catch (Exception e) {
-				log.error("Ошибка при регистрации в сервлете'{}'",
-						  e.getMessage(),
-						  e);
-				req.getRequestDispatcher(getPath("registration-person"))
-						.forward(req, resp);
+				log.error("Ошибка при регистрации в сервлете'{}'", e.getMessage(), e);
+				req.getRequestDispatcher(getPath("registration-person")).forward(req, resp);
 			}
 		}
 	}

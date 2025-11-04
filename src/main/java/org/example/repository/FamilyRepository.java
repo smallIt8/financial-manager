@@ -1,11 +1,16 @@
 package org.example.repository;
 
 import org.example.model.Family;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.UUID;
 
-public interface FamilyRepository extends ComponentRepository<Family, UUID> {
+@Repository
+public interface FamilyRepository extends JpaRepository<Family, UUID> {
 
-	List<Family> findAllByOwner(UUID currentPersonId);
+	List<Family> findAllByCreatorPersonId(UUID currentPersonId);
+
+	List<Family> findAllByMembersPersonId(UUID currentPersonId);
 }

@@ -10,12 +10,16 @@ import org.example.model.Budget;
 import org.example.repository.BudgetRepository;
 import org.example.validator.Validator;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.example.util.ValidationDtoUtil.validateAnnotation;
-import static org.example.util.constant.ErrorMessageConstant.*;
-import static org.example.util.constant.InfoMessageConstant.*;
+import static org.example.util.constant.ErrorMessageConstant.ERROR_ACCESS_BUDGET_MESSAGE;
+import static org.example.util.constant.InfoMessageConstant.EMPTY_LIST_BUDGET_BY_PERSON_MESSAGE;
+import static org.example.util.constant.InfoMessageConstant.NOT_FOUND_BUDGET_MESSAGE;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -27,18 +31,19 @@ public class BudgetServiceImpl implements BudgetService {
 	private final PersonMapper personMapper;
 	private final Validator<BudgetDto> validator;
 
+	@Transactional
 	@Override
-	public void create(BudgetDto budgetDto) {
+	public void save(BudgetDto budgetDto) {
 		log.debug("Установление нового бюджета пользователя с ID: '{}'", budgetDto.getCreatorDto().getPersonId());
 		var inputBudget = buildBudget(budgetDto);
 
 		final var budget = budgetMapper.mapDtoToModel(inputBudget);
 		log.debug("Создана подготовленная модель устанавливаемого бюджета '{}' пользователя: '{}' на категорию '{}'",
-				 budget.getBudgetName(),
-				 budget.getCreator().getPersonId(),
-				 budget.getCategory().getCategoryName());
+				  budget.getBudgetName(),
+				  budget.getCreator().getPersonId(),
+				  budget.getCategory().getCategoryName());
 		try {
-			budgetRepository.create(budget);
+			budgetRepository.save(budget);
 			log.info("Бюджет с ID: '{}' успешно установлен на категорию '{}' для пользователя c ID: '{}'",
 					 budget.getBudgetId(),
 					 budget.getCategory().getCategoryName(),
@@ -49,32 +54,12 @@ public class BudgetServiceImpl implements BudgetService {
 		}
 	}
 
-	@Override
-	public Map<BudgetDto, String> createBatch(List<BudgetDto> budgetsDto) {
-		log.debug("Добавление пакета бюджетов: количество = '{}'", budgetsDto.size());
-		Map<BudgetDto, String> errors = new LinkedHashMap<>();
-		List<Budget> budgetsSuccess = new ArrayList<>();
-
-		for (var budgetDto : budgetsDto) {
-			try {
-				var validDto = buildBudget(budgetDto);
-				budgetsSuccess.add(budgetMapper.mapDtoToModel(validDto));
-				log.debug("Бюджет с ID: '{}' успешно подготовлен для добавления", validDto.getBudgetId());
-			} catch (RuntimeException e) {
-				log.error("Ошибка при создании бюджета '{}' в пакете: '{}'", budgetDto.getBudgetName(), e.getMessage());
-				errors.put(budgetDto, e.getMessage());
-			}
-		}
-		if (!budgetsSuccess.isEmpty()) {
-			budgetRepository.createBatch(budgetsSuccess);
-			log.info("Успешно добавленные бюджеты: '{}'", budgetsSuccess.size());
-		}
-		log.info("Пакет бюджетов обработан, успешно: '{}',  количество ошибок: '{}'", budgetsSuccess.size(), errors.size());
-		return errors;
-	}
-
 	private BudgetDto buildBudget(BudgetDto budgetDto) {
-		validateAnnotation(budgetDto);
+		var violations = validateAnnotation(budgetDto);
+
+		if (!violations.isEmpty()) {
+			throw new IllegalArgumentException(violations.toString());
+		}
 
 		validator.validate(budgetDto);
 
@@ -88,11 +73,12 @@ public class BudgetServiceImpl implements BudgetService {
 				.build();
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public Optional<Budget> findById(UUID budgetId, UUID currentPersonId) {
 		log.debug("Получение данных бюджета по ID: '{}'", budgetId);
 		try {
-			Optional<Budget> budgetOpt = budgetRepository.findById(budgetId);
+			Optional<Budget> budgetOpt = budgetRepository.findByBudgetId(budgetId);
 			if (budgetOpt.isEmpty()) {
 				log.warn("Бюджет с ID: '{}' не найден", budgetId);
 				throw new IllegalArgumentException(NOT_FOUND_BUDGET_MESSAGE);
@@ -109,11 +95,12 @@ public class BudgetServiceImpl implements BudgetService {
 		}
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public List<BudgetDto> findAll(PersonDto currentPersonDto) {
 		log.debug("Получение списка бюджетов пользователя с ID: '{}'", currentPersonDto.getPersonId());
 		try {
-			List<Budget> budgets = budgetRepository.findAll(currentPersonDto.getPersonId());
+			List<Budget> budgets = budgetRepository.findAllByCreatorPersonId(currentPersonDto.getPersonId());
 			if (budgets.isEmpty()) {
 				log.warn("Список бюджетов пользователя с ID '{}' пуст", currentPersonDto.getPersonId());
 				throw new IllegalArgumentException(EMPTY_LIST_BUDGET_BY_PERSON_MESSAGE);
@@ -128,6 +115,7 @@ public class BudgetServiceImpl implements BudgetService {
 		}
 	}
 
+	@Transactional
 	@Override
 	public Optional<BudgetDto> update(BudgetDto budgetDto, PersonDto currentPersonDto) {
 		final var budget = budgetMapper.mapDtoToModel(budgetDto);
@@ -137,13 +125,13 @@ public class BudgetServiceImpl implements BudgetService {
 		var budgetUpdate = findById(
 				budget.getBudgetId(),
 				person.getPersonId()).orElseThrow(() -> {
-					log.warn("Не удалось обновить бюджет с ID '{}' - бюджет не найдена", budget.getBudgetId());
-					return new IllegalArgumentException(NOT_FOUND_BUDGET_MESSAGE);
+			log.warn("Не удалось обновить бюджет с ID '{}' - бюджет не найдена", budget.getBudgetId());
+			return new IllegalArgumentException(NOT_FOUND_BUDGET_MESSAGE);
 		});
 
 		log.debug("Обновление данных бюджета с ID: '{}' пользователя с ID: '{}'",
-				 budgetUpdate.getBudgetId(),
-				 person.getPersonId());
+				  budgetUpdate.getBudgetId(),
+				  person.getPersonId());
 
 		validateAnnotation(budgetDto);
 		validator.validate(budgetDto);
@@ -155,7 +143,7 @@ public class BudgetServiceImpl implements BudgetService {
 
 		log.debug("Создана подготовленная модель обновляемого бюджета с ID: '{}'", budgetUpdate.getBudgetId());
 		try {
-			budgetRepository.update(budgetUpdate);
+			budgetRepository.save(budgetUpdate);
 			log.info("Бюджет с ID '{}' успешно обновлен", budgetUpdate.getBudgetId());
 			return Optional.of(budgetMapper.mapModelToDto(budgetUpdate));
 		} catch (RuntimeException e) {
@@ -164,6 +152,7 @@ public class BudgetServiceImpl implements BudgetService {
 		}
 	}
 
+	@Transactional
 	@Override
 	public void delete(BudgetDto budgetDto, PersonDto currentPersonDto) {
 		final var budget = budgetMapper.mapDtoToModelLight(budgetDto);
@@ -173,12 +162,12 @@ public class BudgetServiceImpl implements BudgetService {
 		var budgetToDelete = findById(
 				budget.getBudgetId(),
 				person.getPersonId()).orElseThrow(() -> {
-					log.warn("Не удалось удалить бюджет с ID '{}' - бюджет не найден", budget.getBudgetId());
-					return new IllegalArgumentException(NOT_FOUND_BUDGET_MESSAGE);
+			log.warn("Не удалось удалить бюджет с ID '{}' - бюджет не найден", budget.getBudgetId());
+			return new IllegalArgumentException(NOT_FOUND_BUDGET_MESSAGE);
 		});
 
 		try {
-			budgetRepository.delete(budgetToDelete.getBudgetId(), person.getPersonId());
+			budgetRepository.delete(budgetToDelete);
 			log.info("Данные бюджета с ID '{}' удалены", budgetToDelete.getBudgetId());
 		} catch (RuntimeException e) {
 			log.error("Ошибка при удалении данных бюджета с ID '{}': '{}'", budgetToDelete.getBudgetId(), e.getMessage(), e);

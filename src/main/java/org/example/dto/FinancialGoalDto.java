@@ -1,6 +1,10 @@
 package org.example.dto;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,7 +33,10 @@ public class FinancialGoalDto {
 	private String financialGoalName;
 
 	@NotNull(message = WARNING_FINANCIAL_GOAL_TARGET_AMOUNT_NOT_NULL_MESSAGE)
-	@DecimalMin(value = "0.01", message = WARNING_ENTER_FINANCIAL_GOAL_TARGET_AMOUNT_MESSAGE)
+	@DecimalMin(
+			value = "1",
+			message = WARNING_ENTER_FINANCIAL_GOAL_TARGET_AMOUNT_MESSAGE
+	)
 	private BigDecimal targetAmount;
 
 	@NotNull(message = WARNING_FINANCIAL_GOAL_END_DATE_NOT_NULL_MESSAGE)

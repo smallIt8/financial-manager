@@ -7,13 +7,16 @@ import org.example.mapper.PersonMapper;
 import org.example.model.Person;
 import org.example.repository.PersonRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.Optional;
+import java.util.UUID;
 
+import static org.example.util.PasswordHashUtil.checkPassword;
+import static org.example.util.PasswordHashUtil.hashPassword;
 import static org.example.util.constant.ErrorMessageConstant.*;
-import static org.example.util.constant.InfoMessageConstant.*;
+import static org.example.util.constant.InfoMessageConstant.NOT_FOUND_PERSON_MESSAGE;
 import static org.example.util.constant.RegexConstant.*;
-import static org.example.util.PasswordHashUtil.*;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -23,12 +26,13 @@ public class PersonServiceImpl implements PersonService {
 	private final PersonRepository personRepository;
 	private final PersonMapper personMapper;
 
+	@Transactional(readOnly = true)
 	@Override
 	public Optional<PersonDto> getPersonByUserName(PersonDto personDto) {
 		log.debug("Авторизация пользователя");
 		final var personModel = personMapper.mapDtoToModel(personDto);
 
-		Optional<Person> personOpt = personRepository.getPersonByUserName(personModel.getUserName().toLowerCase());
+		Optional<Person> personOpt = personRepository.findByUserName(personModel.getUserName().toLowerCase());
 
 		if (personOpt.isPresent()) {
 			var person = personOpt.get();
@@ -41,11 +45,11 @@ public class PersonServiceImpl implements PersonService {
 		throw new IllegalArgumentException(ERROR_ENTER_USER_NAME_OR_PASSWORD_MESSAGE);
 	}
 
+	@Transactional
 	@Override
-	public void create(PersonDto personDto) {
-		final var person = personMapper.mapDtoToModel(personDto);
-
+	public void save(PersonDto personDto) {
 		log.debug("Регистрация нового пользователя");
+		final var person = personMapper.mapDtoToModel(personDto);
 
 		var userName = validateUserName(person.getUserName());
 		var password = validatePassword(person.getPassword());
@@ -64,7 +68,7 @@ public class PersonServiceImpl implements PersonService {
 
 		log.debug("Создана подготовленная модель создаваемого пользователя: '{}'", inputPerson);
 		try {
-			personRepository.create(inputPerson);
+			personRepository.save(inputPerson);
 			log.info("Пользователь с ID: '{}' успешно создан", inputPerson.getPersonId());
 		} catch (RuntimeException e) {
 			log.error("Ошибка при создании пользователя: '{}'", e.getMessage(), e);
@@ -138,6 +142,7 @@ public class PersonServiceImpl implements PersonService {
 		}
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public Optional<Person> findById(UUID personId) {
 		log.debug("Получение данных пользователя по ID: '{}'", personId);
@@ -155,6 +160,7 @@ public class PersonServiceImpl implements PersonService {
 		}
 	}
 
+	@Transactional
 	@Override
 	public Optional<PersonDto> update(PersonDto currentPersonDto) {
 		final var person = personMapper.mapDtoToModel(currentPersonDto);
@@ -162,8 +168,8 @@ public class PersonServiceImpl implements PersonService {
 		log.debug("Обновление данных текущего пользователя по ID: '{}'", person.getPersonId());
 		var personUpdate = findById(
 				person.getPersonId()).orElseThrow(() -> {
-					log.warn("Не удалось обновить данные — пользователь с ID: '{}' не найден", person.getPersonId());
-					return new IllegalArgumentException(NOT_FOUND_PERSON_MESSAGE);
+			log.warn("Не удалось обновить данные — пользователь с ID: '{}' не найден", person.getPersonId());
+			return new IllegalArgumentException(NOT_FOUND_PERSON_MESSAGE);
 		});
 
 		log.debug("Обновление данных текущего пользователя с ID: '{}'", person.getPersonId());
@@ -177,7 +183,7 @@ public class PersonServiceImpl implements PersonService {
 
 		log.debug("Создана подготовленная модель обновляемого пользователя с ID: '{}'", personUpdate.getPersonId());
 		try {
-			personRepository.update(personUpdate);
+			personRepository.save(personUpdate);
 			log.info("Данные текущего пользователя по ID '{}' успешно обновлены", personUpdate.getPersonId());
 			return Optional.of(personMapper.mapModelToDto(personUpdate));
 		} catch (RuntimeException e) {
@@ -188,6 +194,7 @@ public class PersonServiceImpl implements PersonService {
 		}
 	}
 
+	@Transactional
 	public String updateEmail(String email, UUID personId) {
 		log.debug("Обновление email '{}' текущего пользователя по ID: '{}'", email, personId);
 		var personUpdateEmail = findById(personId).orElseThrow(() -> {
@@ -197,7 +204,7 @@ public class PersonServiceImpl implements PersonService {
 
 		try {
 			if (email.matches(EMAIL_REGEX)) {
-				if (!personRepository.updateEmailExistsByExclude(email, personUpdateEmail.getPersonId())) {
+				if (!personRepository.existsByEmailAndPersonIdNot(email, personUpdateEmail.getPersonId())) {
 					log.info("Email '{}' пользователя успешно обновлен", email);
 					return email;
 				} else {
@@ -214,6 +221,7 @@ public class PersonServiceImpl implements PersonService {
 		}
 	}
 
+	@Transactional
 	@Override
 	public Optional<PersonDto> updatePassword(PersonDto currentPersonDto) {
 		final var person = personMapper.mapDtoToModel(currentPersonDto);
@@ -230,7 +238,7 @@ public class PersonServiceImpl implements PersonService {
 
 		log.debug("Создана подготовленная модель обновляемого password пользователя с ID: '{}'", personUpdatePassword.getPersonId());
 		try {
-			personRepository.updatePassword(personUpdatePassword);
+			personRepository.save(personUpdatePassword);
 			log.info("Пароль текущего пользователя по ID '{}' успешно обновлен", personUpdatePassword.getPersonId());
 			return Optional.of(personMapper.mapModelToDto(personUpdatePassword));
 		} catch (RuntimeException e) {
@@ -241,6 +249,7 @@ public class PersonServiceImpl implements PersonService {
 		}
 	}
 
+	@Transactional
 	@Override
 	public void delete(PersonDto currentPersonDto) {
 		final var person = personMapper.mapDtoToModel(currentPersonDto);
@@ -252,7 +261,7 @@ public class PersonServiceImpl implements PersonService {
 		});
 
 		try {
-			personRepository.delete(personToDelete.getPersonId());
+			personRepository.delete(personToDelete);
 			log.info("Данные пользователя с ID '{}' удалены", personToDelete.getPersonId());
 		} catch (RuntimeException e) {
 			log.error("Ошибка при удалении данных пользователя с ID '{}': '{}'",

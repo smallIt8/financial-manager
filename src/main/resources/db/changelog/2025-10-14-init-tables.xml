@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--Enable uuid_generate_v4() extension-->
+    <changeSet id="1" author="i.lukyanov">
+        <sql>
+            CREATE
+            EXTENSION IF NOT EXISTS "uuid-ossp"
+        </sql>
+    </changeSet>
+
+    <!--Create table person-->
+    <changeSet id="2" author="i.lukyanov">
+        <createTable tableName="person" remarks="Таблица пользователей" ifNotExists="true">
+            <column name="person_id" type="UUID" defaultValueComputed="uuid_generate_v4()">
+                <constraints primaryKey="true" primaryKeyName="person_pkey" nullable="false"/>
+            </column>
+            <column name="user_name" type="varchar(100)">
+                <constraints unique="true" uniqueConstraintName="unique_person_user_name_key" nullable="false"/>
+            </column>
+            <column name="password" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="first_name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="varchar(100)">
+                <constraints unique="true" uniqueConstraintName="unique_person_email_key" nullable="false"/>
+            </column>
+            <column name="create_date" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <!--Create table category-->
+    <changeSet id="3" author="i.lukyanov">
+        <createTable tableName="category" remarks="Таблица категорий" ifNotExists="true">
+            <column name="category_id" type="UUID" defaultValueComputed="uuid_generate_v4()">
+                <constraints primaryKey="true" primaryKeyName="category_pkey" nullable="false"/>
+            </column>
+            <column name="category_name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="varchar(20)">
+                <constraints
+                        checkConstraint="((type)::text = ANY ((ARRAY ['INCOME'::character varying, 'EXPENSE'::character varying])::text[]))"
+                        nullable="false"/>
+            </column>
+            <column name="person_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="category"
+                                 baseColumnNames="person_id"
+                                 constraintName="category_person_id_fk"
+                                 referencedTableName="person"
+                                 referencedColumnNames="person_id"/>
+        <addUniqueConstraint tableName="category"
+                             columnNames="category_name, person_id"
+                             constraintName="unique_category_per_category_name_per_person_key"/>
+        <createIndex tableName="category" indexName="category_type_index">
+            <column name="type"/>
+        </createIndex>
+    </changeSet>
+
+    <!--Create table transaction-->
+    <changeSet id="4" author="i.lukyanov">
+        <createTable tableName="transaction" remarks="Таблица транзакций" ifNotExists="true">
+            <column name="transaction_id" type="UUID" defaultValueComputed="uuid_generate_v4()">
+                <constraints primaryKey="true" primaryKeyName="transaction_pkey" nullable="false"/>
+            </column>
+            <column name="transaction_name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="varchar(20)">
+                <constraints
+                        checkConstraint="((type)::text = ANY ((ARRAY ['INCOME'::character varying, 'EXPENSE'::character varying])::text[]))"
+                        nullable="false"/>
+            </column>
+            <column name="category_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="amount" type="numeric(10,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="person_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="transaction_date" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="create_date" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="transaction"
+                                 baseColumnNames="category_id"
+                                 constraintName="transaction_category_category_id_fk"
+                                 referencedTableName="category"
+                                 referencedColumnNames="category_id"/>
+        <addForeignKeyConstraint baseTableName="transaction"
+                                 baseColumnNames="person_id"
+                                 constraintName="transaction_person_person_id_fk"
+                                 referencedTableName="person"
+                                 referencedColumnNames="person_id"
+                                 onDelete="CASCADE"/>
+        <createIndex tableName="transaction" indexName="transaction_type_index">
+            <column name="type"/>
+        </createIndex>
+    </changeSet>
+
+    <!--Create table budget-->
+    <changeSet id="5" author="i.lukyanov">
+        <createTable tableName="budget" remarks="Таблица бюджетов" ifNotExists="true">
+            <column name="budget_id" type="UUID" defaultValueComputed="uuid_generate_v4()">
+                <constraints primaryKey="true" primaryKeyName="budget_pkey" nullable="false"/>
+            </column>
+            <column name="budget_name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="category_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="budget_limit" type="numeric(10,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="period" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="person_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="budget"
+                                 baseColumnNames="category_id"
+                                 constraintName="budget_category_category_id_fk"
+                                 referencedTableName="category"
+                                 referencedColumnNames="category_id"/>
+        <addForeignKeyConstraint baseTableName="budget"
+                                 baseColumnNames="person_id"
+                                 constraintName="budget_person_person_id_fk"
+                                 referencedTableName="person"
+                                 referencedColumnNames="person_id"
+                                 onDelete="CASCADE"/>
+        <addUniqueConstraint tableName="budget"
+                             columnNames="category_id, period, person_id"
+                             constraintName="unique_budget_per_category_per_period_per_person_key"/>
+        <createIndex tableName="budget" indexName="budget_person_index">
+            <column name="person_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!--Create table financial_goal-->
+    <changeSet id="6" author="i.lukyanov">
+        <createTable tableName="financial_goal" remarks="Таблица долгосрочных финансовых целей" ifNotExists="true">
+            <column name="financial_goal_id" type="UUID" defaultValueComputed="uuid_generate_v4()">
+                <constraints primaryKey="true" primaryKeyName="financial_goal_pkey" nullable="false"/>
+            </column>
+            <column name="financial_goal_name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_amount" type="numeric(10,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="end_date" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="person_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="create_date" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="financial_goal"
+                                 baseColumnNames="person_id"
+                                 constraintName="financial_goal_person_person_id_fk"
+                                 referencedTableName="person"
+                                 referencedColumnNames="person_id"
+                                 onDelete="CASCADE"/>
+        <addUniqueConstraint tableName="financial_goal"
+                             columnNames="financial_goal_name, person_id"
+                             constraintName="unique_financial_goal_per_financial_goal_name_per_person_key"/>
+        <createIndex tableName="financial_goal" indexName="financial_goal_person_index">
+            <column name="person_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!--Create table family-->
+    <changeSet id="7" author="i.lukyanov">
+        <createTable tableName="family" remarks="Таблица семейных групп" ifNotExists="true">
+            <column name="family_id" type="UUID" defaultValueComputed="uuid_generate_v4()">
+                <constraints primaryKey="true" primaryKeyName="family_pkey" nullable="false"/>
+            </column>
+            <column name="family_name" type="varchar(100)">
+                <constraints unique="true" uniqueConstraintName="unique_family_name_key" nullable="false"/>
+            </column>
+            <column name="person_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="family"
+                                 baseColumnNames="person_id"
+                                 constraintName="family_person_person_id_fk"
+                                 referencedTableName="person"
+                                 referencedColumnNames="person_id"
+                                 onDelete="CASCADE"/>
+        <createIndex tableName="family" indexName="family_person_index">
+            <column name="person_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!--Create table family_person(@ManyToMany)-->
+    <changeSet id="8" author="i.lukyanov">
+        <createTable tableName="family_person" remarks="Связанная таблица семейных групп и пользователей"
+                     ifNotExists="true">
+            <column name="family_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="person_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="family_person"
+                                 baseColumnNames="family_id"
+                                 constraintName="family_person_family_family_id_fk"
+                                 referencedTableName="family"
+                                 referencedColumnNames="family_id"
+                                 onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="family_person"
+                                 baseColumnNames="person_id"
+                                 constraintName="family_person_person_person_id_fk"
+                                 referencedTableName="person"
+                                 referencedColumnNames="person_id"
+                                 onDelete="CASCADE"/>
+        <addPrimaryKey tableName="family_person"
+                       columnNames="person_id, family_id"
+                       constraintName="family_person_pkey"/>
+    </changeSet>
+</databaseChangeLog>
