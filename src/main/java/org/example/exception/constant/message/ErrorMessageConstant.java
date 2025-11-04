@@ -1,9 +1,9 @@
 package org.example.exception.constant.message;
 
-import lombok.experimental.UtilityClass;
-
-@UtilityClass
 public class ErrorMessageConstant {
+
+	// ========== Сообщения exception ==========
+	public static final String ERROR_ENTRY_VALIDATION_FIELD_DTO_MESSAGE = "Ошибка валидации ввода";
 
 	// ========== Сообщения об ошибках доступа ==========
 	public static final String ERROR_ACCESS_TRANSACTION_MESSAGE = "Ошибка доступа. Транзакция с ID: %s не принадлежит текущему пользователю с ID: %s";

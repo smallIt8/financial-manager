@@ -1,0 +1,13 @@
+{
+  "properties": [
+    {
+      "name": "spring.application.developer",
+      "type": "java.lang.String",
+      "description": "Firs and last name developer application."
+    },
+    {
+      "name": "spring.application.description",
+      "type": "java.lang.String",
+      "description": "Description for application."
+    }
+  ] }

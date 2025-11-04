@@ -1,0 +1,14 @@
+{
+  "properties": [
+    {
+      "name": "test.covered.class",
+      "type": "java.lang.String",
+      "description": "Covered class."
+    },
+    {
+      "name": "test.db.type",
+      "type": "java.lang.String",
+      "description": "Database type."
+    }
+  ]
+}

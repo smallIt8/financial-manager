@@ -13,11 +13,11 @@ public interface FamilyService extends ComponentService<FamilyDto, Family, UUID>
 
 	List<FamilyDto> findAllFamiliesByJoinedMember();
 
-	List<PersonDto> findAllMembersExceptCurrent(FamilyDto familyDto);
+	List<PersonDto> findAllMembersExceptCurrent(UUID familyId);
 
 	void  addMember(String email, FamilyDto familyDto);
 
-	void  removeMember(PersonDto membersDto, FamilyDto familyDto);
+	void  removeMember(UUID membersId, UUID familyId);
 
 	void exitFamily(FamilyDto familyDto);
 }

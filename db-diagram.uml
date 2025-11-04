@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Diagram>
+  <ID>DATABASE</ID>
+  <OriginalElement>2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.SCHEMA:financial_manager.public</OriginalElement>
+  <nodes>
+    <node x="425.0" y="646.5">2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.financial_goal</node>
+    <node x="78.0" y="336.5">2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.databasechangeloglock</node>
+    <node x="-277.0" y="291.5">2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.person</node>
+    <node x="-296.0" y="691.5">2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.family</node>
+    <node x="-266.5" y="-233.0">2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.databasechangelog</node>
+    <node x="198.0" y="966.5">2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.budget</node>
+    <node x="-273.0" y="1307.0">2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.family_person</node>
+    <node x="70.0" y="676.5">2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.category</node>
+    <node x="532.5" y="1216.5">2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.transaction</node>
+  </nodes>
+  <notes />
+  <edges>
+    <edge source="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.budget" target="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.person" relationship="REFERENCES">
+      <point x="-72.5" y="-113.5" />
+      <point x="270.5" y="940.0" />
+      <point x="43.0" y="940.0" />
+      <point x="43.0" y="620.0" />
+      <point x="-117.0" y="620.0" />
+      <point x="0.0" y="128.5" />
+    </edge>
+    <edge source="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.family" target="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.person" relationship="REFERENCES">
+      <point x="0.0" y="-68.5" />
+      <point x="-137.0" y="620.0" />
+      <point x="-117.0" y="620.0" />
+      <point x="0.0" y="128.5" />
+    </edge>
+    <edge source="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.transaction" target="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.category" relationship="REFERENCES">
+      <point x="-85.25" y="-143.5" />
+      <point x="617.75" y="940.0" />
+      <point x="363.0" y="940.0" />
+      <point x="363.0" y="880.0" />
+      <point x="223.0" y="880.0" />
+      <point x="0.0" y="83.5" />
+    </edge>
+    <edge source="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.family_person" target="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.family" relationship="REFERENCES">
+      <point x="148.0" y="-53.0" />
+      <point x="171.0" y="1260.0" />
+      <point x="-137.0" y="1260.0" />
+      <point x="0.0" y="68.5" />
+    </edge>
+    <edge source="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.family_person" target="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.person" relationship="REFERENCES">
+      <point x="-148.0" y="-53.0" />
+      <point x="-125.0" y="1280.0" />
+      <point x="-317.0" y="1280.0" />
+      <point x="-317.0" y="620.0" />
+      <point x="-117.0" y="620.0" />
+      <point x="0.0" y="128.5" />
+    </edge>
+    <edge source="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.financial_goal" target="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.person" relationship="REFERENCES">
+      <point x="0.0" y="-113.5" />
+      <point x="683.0" y="620.0" />
+      <point x="-117.0" y="620.0" />
+      <point x="0.0" y="128.5" />
+    </edge>
+    <edge source="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.transaction" target="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.person" relationship="REFERENCES">
+      <point x="85.25" y="-143.5" />
+      <point x="788.25" y="920.0" />
+      <point x="403.0" y="920.0" />
+      <point x="403.0" y="620.0" />
+      <point x="-117.0" y="620.0" />
+      <point x="0.0" y="128.5" />
+    </edge>
+    <edge source="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.category" target="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.person" relationship="REFERENCES">
+      <point x="0.0" y="-83.5" />
+      <point x="223.0" y="620.0" />
+      <point x="-117.0" y="620.0" />
+      <point x="0.0" y="128.5" />
+    </edge>
+    <edge source="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.budget" target="2222e3dd-57c5-492e-a9fe-f4a5c4dab4f1.TABLE:financial_manager.public.category" relationship="REFERENCES">
+      <point x="72.5" y="-113.5" />
+      <point x="415.5" y="940.0" />
+      <point x="363.0" y="940.0" />
+      <point x="363.0" y="880.0" />
+      <point x="223.0" y="880.0" />
+      <point x="0.0" y="83.5" />
+    </edge>
+  </edges>
+  <settings layout="Hierarchic Compact" zoom="0.5322709163346614" showDependencies="false" x="1471.9955089820355" y="697.6863772455091" />
+  <SelectedNodes />
+  <Categories>
+    <Category>Columns</Category>
+    <Category>Comments</Category>
+    <Category>Key columns</Category>
+    <Category>Virtual foreign keys</Category>
+  </Categories>
+</Diagram>
+

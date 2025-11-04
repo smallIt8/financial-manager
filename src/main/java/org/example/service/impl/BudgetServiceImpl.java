@@ -1,6 +1,7 @@
 package org.example.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.exception.EntityNotFoundException;
 import org.example.exception.EntitySecurityException;
 import org.example.mapper.BudgetMapper;
@@ -20,6 +21,7 @@ import static org.example.exception.constant.message.EmptyMessageConstant.EMPTY_
 import static org.example.exception.constant.message.ErrorMessageConstant.ERROR_ACCESS_BUDGET_MESSAGE;
 import static org.example.exception.constant.message.NotFoundMessageConstant.NOT_FOUND_BUDGET_MESSAGE;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class BudgetServiceImpl implements BudgetService {
@@ -70,6 +72,7 @@ public class BudgetServiceImpl implements BudgetService {
 			throw new EntityNotFoundException(
 					String.format(EMPTY_LIST_BUDGET_BY_PERSON_MESSAGE, currentPersonId));
 		}
+		log.debug("Найдено '{}' бюджетов пользователя с ID: '{}'", budgets.size(), currentPersonId);
 		return budgetMapper.mapEntityToDtoList(budgets);
 	}
 

@@ -8,5 +8,4 @@
 
     <include file="classpath:db/changelog/V001-2025-10-14-init-tables.xml"/>
     <include file="classpath:db/changelog/V002-2025-10-17-insert-data.xml"/>
-
 </databaseChangeLog>

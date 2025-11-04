@@ -1,11 +1,16 @@
 server:
   port: 8080
 
+jwt:
+  secret: GLd-JD2-17-25_Aleksandr_Moskalchuk
+  expiration: 172800000
+
 spring:
   application:
     name: Financial Manager
     version: 1.0.0
     developer: "Iliya Lukyanov"
+    description: "MVC/REST API для учета семейного бюджета"
   datasource:
     url: jdbc:postgresql://localhost:5432/financial_manager
     username: postgres

@@ -17,5 +17,4 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
 
 	@EntityGraph(attributePaths = "category")
 	List<Transaction> findAllByCreatorPersonId(UUID currentPersonId);
-
 }

@@ -75,6 +75,7 @@ public class TransactionServiceImpl implements TransactionService {
 			throw new EntityNotFoundException(
 					String.format(EMPTY_LIST_TRANSACTION_BY_PERSON_MESSAGE, currentPersonId));
 		}
+		log.debug("Найдено '{}' транзакций пользователя с ID: '{}'", transactions.size(), currentPersonId);
 		return transactionMapper.mapEntityToDtoList(transactions);
 	}
 

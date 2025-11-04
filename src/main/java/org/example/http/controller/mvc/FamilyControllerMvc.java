@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.SessionAttribute;
 
 import java.util.UUID;
 
@@ -154,7 +153,7 @@ public class FamilyControllerMvc extends BaseControllerMvc {
 													@PathVariable UUID personId,
 													Model model) {
 		var family = familyMapper.mapEntityToDtoLight(familyService.findById(familyId));
-		var member = familyService.findAllMembersExceptCurrent(family).stream()
+		var member = familyService.findAllMembersExceptCurrent(family.getFamilyId()).stream()
 								  .filter(m -> m.getPersonId().equals(personId))
 								  .findFirst()
 								  .orElseThrow();
@@ -172,7 +171,7 @@ public class FamilyControllerMvc extends BaseControllerMvc {
 										 @ModelAttribute FamilyDto familyDto,
 										 Model model) {
 		model.addAttribute("family", familyDto);
-		familyService.removeMember(personDto, familyDto);
+		familyService.removeMember(personDto.getPersonId(), familyDto.getFamilyId());
 		return "redirect:remove";
 	}
 
@@ -213,8 +212,7 @@ public class FamilyControllerMvc extends BaseControllerMvc {
 	@PostMapping("/update")
 	@Operation(summary = "Обновление выбранной семейной группы: отправка формы",
 			   description = "Страница обновления выбранной семейной группы")
-	public String updateFamily(@SessionAttribute("currentPersonDto") PersonDto currentPersonDto,
-							   @ModelAttribute @Validated FamilyDto familyDto) {
+	public String updateFamily(@ModelAttribute @Validated FamilyDto familyDto) {
 		familyService.update(familyDto);
 		return "redirect:update";
 	}
@@ -256,7 +254,7 @@ public class FamilyControllerMvc extends BaseControllerMvc {
 	}
 
 	private void findListMembers(FamilyDto familyDto, Model model) {
-		var members = familyService.findAllMembersExceptCurrent(familyDto);
+		var members = familyService.findAllMembersExceptCurrent(familyDto.getFamilyId());
 		model.addAttribute("members", members);
 	}
 }

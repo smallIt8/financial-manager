@@ -11,10 +11,10 @@ import java.lang.annotation.Target;
 import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
-@Tag("Fast")
 @Target({TYPE})
 @Retention(RUNTIME)
 @ExtendWith(SpringExtension.class)
 @ActiveProfiles("qa")
+@Tag("Fast")
 public @interface QA {
 }

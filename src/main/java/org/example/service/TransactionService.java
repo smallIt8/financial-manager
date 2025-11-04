@@ -5,5 +5,4 @@ import org.example.model.entity.Transaction;
 
 import java.util.UUID;
 
-public interface TransactionService extends ComponentService<TransactionDto, Transaction, UUID> {
-}
+public interface TransactionService extends ComponentService<TransactionDto, Transaction, UUID> {}

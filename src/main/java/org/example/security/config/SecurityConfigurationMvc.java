@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.security.http.handler.mvc.MvcAuthenticationFailureHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -12,8 +13,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @RequiredArgsConstructor
+@Profile("dev-mvc")
 @Configuration
-public class SecurityConfiguration {
+public class SecurityConfigurationMvc {
 
 	private final UserDetailsService personSecurityService;
 	private final MvcAuthenticationFailureHandler mvcAuthenticationFailureHandler;
@@ -29,10 +31,6 @@ public class SecurityConfiguration {
 								"/WEB-INF/jsp/**")
 						.permitAll()
 						.anyRequest().authenticated())
-//				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-//				.oauth2ResourceServer(resourceServer -> resourceServer.jwt(
-//						jwtConfigurer -> jwtConfigurer.jwtAuthenticationConverter(
-//								keycloakAuthConverter())))
 				.userDetailsService(personSecurityService)
 				.formLogin(form -> form
 						.usernameParameter("userName")
@@ -53,10 +51,6 @@ public class SecurityConfiguration {
 						.rememberMeParameter("remember-me"))
 				.build();
 	}
-
-//	private Converter<Jwt,? extends AbstractAuthenticationToken> keycloakAuthConverter() {
-//		return null;
-//	}
 
 	@Bean
 	public PasswordEncoder passwordEncoder() {

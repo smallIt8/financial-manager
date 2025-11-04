@@ -1,7 +1,6 @@
 package org.example.security.service;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.example.mapper.PersonMapper;
 import org.example.repository.PersonRepository;
 import org.example.security.model.dto.PersonLoginDto;
@@ -12,7 +11,6 @@ import org.springframework.stereotype.Service;
 
 import static org.example.exception.constant.message.NotFoundMessageConstant.NOT_FOUND_PERSON_USER_NAME_MESSAGE;
 
-@Slf4j
 @RequiredArgsConstructor
 @Service
 public class PersonSecurityService implements UserDetailsService {

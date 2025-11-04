@@ -1,14 +1,16 @@
 package org.example.integration;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.annotation.IT;
+import org.example.exception.EntityNotFoundException;
+import org.example.exception.EntitySecurityException;
 import org.example.model.dto.CategoryDto;
 import org.example.model.dto.PersonDto;
 import org.example.model.entity.Category;
 import org.example.model.entity.CategoryType;
 import org.example.model.entity.Person;
 import org.example.repository.CategoryRepository;
+import org.example.security.context.SecurityPersonContext;
 import org.example.service.impl.CategoryServiceImpl;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -19,6 +21,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
 
 @IT
 @Tag("Category")
@@ -27,31 +30,35 @@ public class CategoryServiceImplIntegrationTest {
 
 	private final CategoryRepository categoryRepository;
 	private final CategoryServiceImpl categoryServiceImpl;
+	private final SecurityPersonContext securityPersonContext;
 
 	private static final PersonDto ALEX_DTO = PersonDto.builder()
-			.personId(UUID.fromString("11111111-1111-1111-1111-111111111111"))
-			.build();
-	private static final PersonDto SVETLANA_DTO = PersonDto.builder()
-			.personId(UUID.fromString("22222222-2222-2222-2222-222222222222"))
-			.build();
+													   .personId(UUID.fromString(
+															   "11111111-1111-1111-1111-111111111111"))
+													   .build();
 	private static final CategoryDto PRODUCTS_DTO = CategoryDto.builder()
-			.categoryId(UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"))
-			.categoryName("Продукты")
-			.type(CategoryType.EXPENSE)
-			.creatorDto(ALEX_DTO)
-			.build();
+															   .categoryId(UUID.fromString(
+																	   "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"))
+															   .categoryName("Продукты")
+															   .type(CategoryType.EXPENSE)
+															   .creatorDto(ALEX_DTO)
+															   .build();
 	private static final Person ALEX = Person.builder()
-			.personId(UUID.fromString("11111111-1111-1111-1111-111111111111"))
-			.build();
+											 .personId(UUID.fromString("11111111-1111-1111-1111-111111111111"))
+											 .build();
+	private static final Person OLEG = Person.builder()
+											 .personId(UUID.fromString("33333333-3333-3333-3333-333333333333"))
+											 .build();
 	private static final Person SVETLANA = Person.builder()
-			.personId(UUID.fromString("22222222-2222-2222-2222-222222222222"))
-			.build();
+												 .personId(UUID.fromString("22222222-2222-2222-2222-222222222222"))
+												 .build();
 	private static final Category PRODUCTS = Category.builder()
-			.categoryId(UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"))
-			.categoryName("Продукты")
-			.type(CategoryType.EXPENSE)
-			.creator(ALEX)
-			.build();
+													 .categoryId(
+															 UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"))
+													 .categoryName("Продукты")
+													 .type(CategoryType.EXPENSE)
+													 .creator(ALEX)
+													 .build();
 
 	@Nested
 	@Tag("SaveIT")
@@ -62,18 +69,13 @@ public class CategoryServiceImplIntegrationTest {
 		@DisplayName("Should save new category successful IT")
 		void saveSuccessfulIT() {
 			var testCategoryDto = CategoryDto.builder()
-					.categoryName("Sports")
-					.type(CategoryType.EXPENSE)
-					.creatorDto(ALEX_DTO)
-					.build();
+											 .categoryName("Sports")
+											 .type(CategoryType.EXPENSE)
+											 .build();
 
-			categoryServiceImpl.save(testCategoryDto);
+			var savedCategory = categoryServiceImpl.save(testCategoryDto);
 
-			var result = categoryRepository.findAll()
-					.stream()
-					.filter(category -> "Sports".equals(category.getCategoryName()))
-					.findFirst();
-			assertThat(result)
+			assertThat(categoryRepository.findById(savedCategory.getCategoryId()))
 					.isPresent()
 					.get()
 					.extracting(Category::getCategoryName)
@@ -81,17 +83,24 @@ public class CategoryServiceImplIntegrationTest {
 		}
 
 		@Test
-		@DisplayName("Should throw error for invalid category name IT")
-		void saveInvalidNameIT() {
-			var emptyName = CategoryDto.builder()
-					.categoryName(null)
-					.type(CategoryType.INCOME)
-					.creatorDto(ALEX_DTO)
-					.build();
+		@DisplayName("Should save category and set type correctly IT")
+		void saveCategoryTypeIT() {
+			var testCategoryDto = CategoryDto.builder()
+											 .categoryName(PRODUCTS_DTO.getCategoryName())
+											 .type(CategoryType.INCOME)
+											 .build();
 
-			assertThatThrownBy(() -> categoryServiceImpl.save(emptyName))
-					.isInstanceOf(RuntimeException.class);
+			var saved = categoryServiceImpl.save(testCategoryDto);
+
+			assertThat(saved.getCategoryId()).isNotNull();
+			assertThat(saved.getType()).isEqualTo(CategoryType.INCOME);
+			assertThat(categoryRepository.findById(saved.getCategoryId()))
+					.isPresent()
+					.get()
+					.extracting(Category::getCategoryName)
+					.isEqualTo(PRODUCTS.getCategoryName());
 		}
+
 	}
 
 	@Nested
@@ -102,8 +111,9 @@ public class CategoryServiceImplIntegrationTest {
 		@Test
 		@DisplayName("Should find category by ID successfully IT")
 		void findByIdSuccessfulIT() {
-			var result = categoryServiceImpl.findById(PRODUCTS.getCategoryId(), ALEX.getPersonId());
-			assertThat(result)
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(ALEX.getPersonId());
+
+			assertThat(categoryServiceImpl.findById(PRODUCTS.getCategoryId()))
 					.isNotNull()
 					.extracting(Category::getCategoryName)
 					.isEqualTo(PRODUCTS.getCategoryName());
@@ -112,15 +122,19 @@ public class CategoryServiceImplIntegrationTest {
 		@Test
 		@DisplayName("Should throw warn if category ID not found IT")
 		void findByIdNotFoundIT() {
-			assertThatThrownBy(() -> categoryServiceImpl.findById(UUID.randomUUID(), ALEX_DTO.getPersonId()))
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(ALEX.getPersonId());
+
+			assertThatThrownBy(() -> categoryServiceImpl.findById(UUID.randomUUID()))
 					.isInstanceOf(EntityNotFoundException.class);
 		}
 
 		@Test
 		@DisplayName("Should throw error if category does not belong to user IT")
 		void findByIdWrongPersonIT() {
-			assertThatThrownBy(() -> categoryServiceImpl.findById(PRODUCTS_DTO.getCategoryId(), SVETLANA.getPersonId()))
-					.isInstanceOf(SecurityException.class);
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(SVETLANA.getPersonId());
+
+			assertThatThrownBy(() -> categoryServiceImpl.findById(PRODUCTS.getCategoryId()))
+					.isInstanceOf(EntitySecurityException.class);
 		}
 	}
 
@@ -132,8 +146,9 @@ public class CategoryServiceImplIntegrationTest {
 		@Test
 		@DisplayName("Should return all categories for user IT")
 		void findAllSuccessfulIT() {
-			var result = categoryServiceImpl.findAll(ALEX_DTO);
-			assertThat(result)
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(ALEX.getPersonId());
+
+			assertThat(categoryServiceImpl.findAll())
 					.isNotEmpty()
 					.hasSize(3)
 					.extracting(CategoryDto::getCategoryName)
@@ -144,9 +159,85 @@ public class CategoryServiceImplIntegrationTest {
 		@DisplayName("Should throw warn is empty  if user has no categories IT")
 		void findAllEmptyIT() {
 			var personId = UUID.randomUUID();
-			var testPersonDto = PersonDto.builder().personId(personId).build();
-			assertThatThrownBy(() -> categoryServiceImpl.findAll(testPersonDto))
-					.isInstanceOf(IllegalArgumentException.class);
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(personId);
+
+			assertThatThrownBy(categoryServiceImpl::findAll)
+					.isInstanceOf(EntityNotFoundException.class);
+		}
+	}
+
+	@Nested
+	@Tag("FindAllByCreatorAndExpenseTypeIT")
+	@DisplayName("Test findAllByCreatorAndExpenseType functionality IT")
+	class FindAllByCreatorAndExpenseTypeTest {
+
+		@Test
+		@DisplayName("Should return all expense categories for current user IT")
+		void findAllExpenseSuccessfulIT() {
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(ALEX.getPersonId());
+
+			assertThat(categoryServiceImpl.findAllByCreatorAndExpenseType())
+					.isNotEmpty()
+					.extracting(CategoryDto::getType)
+					.allMatch(type -> type == CategoryType.EXPENSE);
+		}
+
+		@Test
+		@DisplayName("Should throw exception if user has no expense categories IT")
+		void findAllExpenseEmptyIT() {
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(UUID.randomUUID());
+
+			assertThatThrownBy(categoryServiceImpl::findAllByCreatorAndExpenseType)
+					.isInstanceOf(EntityNotFoundException.class);
+		}
+
+		@Test
+		@DisplayName("Should return all categories of type EXPENSE for current user IT")
+		void findAllExpenseTypeCorrectIT() {
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(ALEX.getPersonId());
+
+			assertThat(categoryServiceImpl.findAllByCreatorAndExpenseType())
+					.isNotEmpty()
+					.extracting(CategoryDto::getType)
+					.allMatch(type -> type == CategoryType.EXPENSE);
+		}
+
+	}
+
+	@Nested
+	@Tag("FindAllByCreatorAndTypeIT")
+	@DisplayName("Test findAllByCreatorAndType functionality IT")
+	class FindAllByCreatorAndTypeTest {
+
+		@Test
+		@DisplayName("Should return all categories by type for current user IT")
+		void findAllByTypeSuccessfulIT() {
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(ALEX.getPersonId());
+
+			assertThat(categoryServiceImpl.findAllByCreatorAndType(CategoryType.INCOME))
+					.isNotEmpty()
+					.extracting(CategoryDto::getType)
+					.allMatch(type -> type == CategoryType.INCOME);
+		}
+
+		@Test
+		@DisplayName("Should throw exception if user has no categories of necessary type IT")
+		void findAllByTypeEmptyIT() {
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(OLEG.getPersonId());
+
+			assertThatThrownBy(() -> categoryServiceImpl.findAllByCreatorAndType(CategoryType.EXPENSE))
+					.isInstanceOf(EntityNotFoundException.class);
+		}
+
+		@Test
+		@DisplayName("Should return user categories by type IT")
+		void findAllByTypeCorrectTypeIT() {
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(ALEX.getPersonId());
+
+			assertThat(categoryServiceImpl.findAllByCreatorAndType(CategoryType.EXPENSE))
+					.isNotEmpty()
+					.extracting(CategoryDto::getType)
+					.allMatch(type -> type == CategoryType.EXPENSE);
 		}
 	}
 
@@ -158,16 +249,15 @@ public class CategoryServiceImplIntegrationTest {
 		@Test
 		@DisplayName("Should update category successfully IT")
 		void updateSuccessfulIT() {
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(ALEX.getPersonId());
+
 			var testCategoryDto = CategoryDto.builder()
-					.categoryId(PRODUCTS_DTO.getCategoryId())
-					.categoryName("Обновленное имя категории")
-					.type(CategoryType.INCOME)
-					.creatorDto(PRODUCTS_DTO.getCreatorDto())
-					.build();
+											 .categoryId(PRODUCTS_DTO.getCategoryId())
+											 .categoryName("Обновленное имя категории")
+											 .type(CategoryType.INCOME)
+											 .build();
 
-			var updated = categoryServiceImpl.update(testCategoryDto, testCategoryDto.getCreatorDto());
-
-			assertThat(updated)
+			assertThat(categoryServiceImpl.update(testCategoryDto))
 					.isPresent()
 					.get()
 					.extracting(CategoryDto::getCategoryName)
@@ -177,27 +267,29 @@ public class CategoryServiceImplIntegrationTest {
 		@Test
 		@DisplayName("Should throw warn if category to update is not found IT")
 		void updateNotFoundIT() {
-			var testCategoryDto = CategoryDto.builder()
-					.categoryId(UUID.randomUUID())
-					.categoryName("Несуществующая категория")
-					.creatorDto(ALEX_DTO)
-					.build();
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(ALEX.getPersonId());
 
-			assertThatThrownBy(() -> categoryServiceImpl.update(testCategoryDto, ALEX_DTO))
+			var testCategoryDto = CategoryDto.builder()
+											 .categoryId(UUID.randomUUID())
+											 .categoryName("Несуществующая категория")
+											 .build();
+
+			assertThatThrownBy(() -> categoryServiceImpl.update(testCategoryDto))
 					.isInstanceOf(EntityNotFoundException.class);
 		}
 
 		@Test
 		@DisplayName("Should throw error if category belongs to another user IT")
 		void updateWrongPersonIT() {
-			var testCategoryDto = CategoryDto.builder()
-					.categoryId(PRODUCTS_DTO.getCategoryId())
-					.categoryName("Категория другого пользователя")
-					.creatorDto(SVETLANA_DTO)
-					.build();
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(SVETLANA.getPersonId());
 
-			assertThatThrownBy(() -> categoryServiceImpl.update(testCategoryDto, SVETLANA_DTO))
-					.isInstanceOf(SecurityException.class);
+			var testCategoryDto = CategoryDto.builder()
+											 .categoryId(PRODUCTS_DTO.getCategoryId())
+											 .categoryName("Категория другого пользователя")
+											 .build();
+
+			assertThatThrownBy(() -> categoryServiceImpl.update(testCategoryDto))
+					.isInstanceOf(EntitySecurityException.class);
 		}
 	}
 
@@ -209,34 +301,39 @@ public class CategoryServiceImplIntegrationTest {
 		@Test
 		@DisplayName("Should delete category successfully IT")
 		void deleteSuccessfulIT() {
-			categoryServiceImpl.delete(PRODUCTS_DTO, ALEX_DTO);
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(ALEX.getPersonId());
+
+			categoryServiceImpl.delete(PRODUCTS_DTO);
+
 			assertThat(categoryRepository.findById(PRODUCTS_DTO.getCategoryId())).isEmpty();
 		}
 
 		@Test
 		@DisplayName("Should throw warn if category to delete is not found IT")
 		void deleteNotFoundIT() {
-			var testCategoryDto = CategoryDto.builder()
-					.categoryId(UUID.randomUUID())
-					.categoryName("Несуществующая категория")
-					.creatorDto(ALEX_DTO)
-					.build();
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(ALEX.getPersonId());
 
-			assertThatThrownBy(() -> categoryServiceImpl.delete(testCategoryDto, ALEX_DTO))
+			var testCategoryDto = CategoryDto.builder()
+											 .categoryId(UUID.randomUUID())
+											 .categoryName("Несуществующая категория")
+											 .build();
+
+			assertThatThrownBy(() -> categoryServiceImpl.delete(testCategoryDto))
 					.isInstanceOf(EntityNotFoundException.class);
 		}
 
 		@Test
 		@DisplayName("Should throw error if category belongs to another user IT")
 		void deleteWrongPersonIT() {
-			var testCategoryDto = CategoryDto.builder()
-					.categoryId(PRODUCTS_DTO.getCategoryId())
-					.categoryName("Категория другого пользователя")
-					.creatorDto(SVETLANA_DTO)
-					.build();
+			when(securityPersonContext.getCurrentPersonId()).thenReturn(SVETLANA.getPersonId());
 
-			assertThatThrownBy(() -> categoryServiceImpl.delete(testCategoryDto, SVETLANA_DTO))
-					.isInstanceOf(SecurityException.class);
+			var testCategoryDto = CategoryDto.builder()
+											 .categoryId(PRODUCTS_DTO.getCategoryId())
+											 .categoryName("Категория другого пользователя")
+											 .build();
+
+			assertThatThrownBy(() -> categoryServiceImpl.delete(testCategoryDto))
+					.isInstanceOf(EntitySecurityException.class);
 		}
 	}
 }

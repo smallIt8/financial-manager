@@ -5,5 +5,4 @@ import org.example.model.entity.Budget;
 
 import java.util.UUID;
 
-public interface BudgetService extends ComponentService<BudgetDto, Budget, UUID> {
-}
+public interface BudgetService extends ComponentService<BudgetDto, Budget, UUID> {}

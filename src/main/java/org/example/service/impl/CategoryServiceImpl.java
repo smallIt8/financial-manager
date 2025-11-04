@@ -1,6 +1,7 @@
 package org.example.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.exception.EntityIllegalArgumentException;
 import org.example.exception.EntityNotFoundException;
 import org.example.exception.EntitySecurityException;
@@ -25,6 +26,7 @@ import static org.example.exception.constant.message.ErrorMessageConstant.ERROR_
 import static org.example.exception.constant.message.NotFoundMessageConstant.NOT_FOUND_CATEGORY_MESSAGE;
 import static org.example.exception.constant.message.WarnMessageConstant.WARNING_DELETE_CATEGORY_USED_MESSAGE;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class CategoryServiceImpl implements CategoryService {
@@ -74,6 +76,7 @@ public class CategoryServiceImpl implements CategoryService {
 			throw new EntityNotFoundException(
 					String.format(EMPTY_LIST_CATEGORY_BY_PERSON_MESSAGE, currentPersonId));
 		}
+		log.debug("Найдено '{}' категорий для пользователя с ID: '{}'", categories.size(), currentPersonId);
 		return categoryMapper.mapEntityToDtoList(categories);
 	}
 
@@ -82,12 +85,12 @@ public class CategoryServiceImpl implements CategoryService {
 	public List<CategoryDto> findAllByCreatorAndExpenseType() {
 		var currentPersonId = securityPersonContext.getCurrentPersonId();
 		var expenseType = CategoryType.EXPENSE;
-		var categories = categoryRepository.findAllByCreatorPersonIdAndType(currentPersonId,
-																			expenseType);
+		var categories = categoryRepository.findAllByCreatorPersonIdAndType(currentPersonId, expenseType);
 		if (categories.isEmpty()) {
 			throw new EntityNotFoundException(
 					String.format(EMPTY_LIST_EXPENSE_CATEGORY_BY_PERSON_MESSAGE, currentPersonId));
 		}
+		log.debug("Найдено '{}' расходных категорий для пользователя с ID: '{}'", categories.size(), currentPersonId);
 		return categoryMapper.mapEntityToDtoList(categories);
 	}
 
@@ -100,6 +103,10 @@ public class CategoryServiceImpl implements CategoryService {
 			throw new EntityNotFoundException(
 					String.format(EMPTY_LIST_TYPE_CATEGORY_BY_PERSON_MESSAGE, type, currentPersonId));
 		}
+		log.debug("Найдено '{}' категорий по типу '{}' для пользователя с ID: '{}'",
+				  categories.size(),
+				  type.getTypeName(),
+				  currentPersonId);
 		return categoryMapper.mapEntityToDtoList(categories);
 	}
 
@@ -124,6 +131,9 @@ public class CategoryServiceImpl implements CategoryService {
 		var categoryToDelete = findById(categoryDto.getCategoryId());
 		try {
 			categoryRepository.deleteById(categoryToDelete.getCategoryId());
+			log.debug("Удалена категория с ID: '{}' пользователя c ID: '{}'",
+					 categoryToDelete.getCategoryId(),
+					 categoryToDelete.getCreator().getPersonId());
 		} catch (RuntimeException e) {
 			throw new EntityIllegalArgumentException(
 					String.format(WARNING_DELETE_CATEGORY_USED_MESSAGE, categoryToDelete.getCategoryId()));

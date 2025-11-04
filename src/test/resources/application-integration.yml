@@ -9,3 +9,12 @@ spring:
       ddl-auto: none
   liquibase:
     change-log: db/db.changelog-master-test.xml
+  output:
+    ansi:
+      enabled: ALWAYS
+
+test:
+  db:
+    type: h2:mem
+  covered:
+    class: CategoryServiceImpl

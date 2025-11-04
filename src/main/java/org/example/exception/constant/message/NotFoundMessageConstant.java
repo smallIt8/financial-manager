@@ -1,8 +1,5 @@
 package org.example.exception.constant.message;
 
-import lombok.experimental.UtilityClass;
-
-@UtilityClass
 public class NotFoundMessageConstant {
 
 	// ========== Сообщения об отсутствии объекта ==========

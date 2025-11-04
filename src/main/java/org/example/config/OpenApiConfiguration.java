@@ -47,10 +47,9 @@ public class OpenApiConfiguration {
 											.scheme("bearer")
 											.bearerFormat("JWT")
 											.description("JWT-based authentication with Bearer token")
-											//TODO добавить мой токен для описания ниже
 											.extensions(Map.of(
-													"token-example",
-													"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkZW1vVXNlciIsImlhdCI6MTY5MDUxMjAwMCwiZXhwIjoxNjkwNTU1MjAwfQ.WO9H_HkN5R5QZ6YxW2EBoqXvh4tK8rFZp7iTfDKbL_w"
+													"token-sample",
+													"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkZW1vVXNlciIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjoxNzAwMTcyODAwfQ.2A1oFjl1LvXGk2e5sH1JxCq5mGJ5PZb2K3w5oVQ5F5A"
 											))
 									))
 				.addSecurityItem(new SecurityRequirement().addList("bearerAuth"));

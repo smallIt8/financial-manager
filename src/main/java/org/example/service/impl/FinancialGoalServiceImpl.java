@@ -1,6 +1,7 @@
 package org.example.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.exception.EntityNotFoundException;
 import org.example.exception.EntitySecurityException;
 import org.example.mapper.FinancialGoalMapper;
@@ -20,6 +21,7 @@ import static org.example.exception.constant.message.EmptyMessageConstant.EMPTY_
 import static org.example.exception.constant.message.ErrorMessageConstant.ERROR_ACCESS_FINANCIAL_GOAL_MESSAGE;
 import static org.example.exception.constant.message.NotFoundMessageConstant.NOT_FOUND_FINANCIAL_GOAL_MESSAGE;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class FinancialGoalServiceImpl implements FinancialGoalService {
@@ -71,6 +73,7 @@ public class FinancialGoalServiceImpl implements FinancialGoalService {
 			throw new EntityNotFoundException(
 					String.format(EMPTY_LIST_FINANCIAL_GOAL_BY_PERSON_MESSAGE, currentPersonId));
 		}
+		log.debug("Найдено '{}' финансовых целей пользователя с ID: '{}'", financialGoals.size(), currentPersonId);
 		return financialGoalMapper.mapEntityToDtoList(financialGoals);
 	}
 

@@ -6,7 +6,6 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <!--Create table person-->
     <changeSet id="2" author="i.lukyanov">
         <createTable tableName="person" remarks="Таблица пользователей" ifNotExists="true">
             <column name="person_id" type="UUID">
@@ -31,7 +30,6 @@
         </createTable>
     </changeSet>
 
-    <!--Create table category-->
     <changeSet id="3" author="i.lukyanov">
         <createTable tableName="category" remarks="Таблица категорий" ifNotExists="true">
             <column name="category_id" type="UUID">
@@ -51,7 +49,8 @@
                                  baseColumnNames="person_id"
                                  constraintName="category_person_id_fk"
                                  referencedTableName="person"
-                                 referencedColumnNames="person_id"/>
+                                 referencedColumnNames="person_id"
+                                 onDelete="CASCADE"/>
         <addUniqueConstraint tableName="category"
                              columnNames="category_name, person_id"
                              constraintName="unique_category_per_category_name_per_person_key"/>
@@ -65,7 +64,6 @@
         </createIndex>
     </changeSet>
 
-    <!--Create table transaction-->
     <changeSet id="4" author="i.lukyanov">
         <createTable tableName="transaction" remarks="Таблица транзакций" ifNotExists="true">
             <column name="transaction_id" type="UUID">
@@ -112,7 +110,6 @@
         </createIndex>
     </changeSet>
 
-    <!--Create table budget-->
     <changeSet id="5" author="i.lukyanov">
         <createTable tableName="budget" remarks="Таблица бюджетов" ifNotExists="true">
             <column name="budget_id" type="UUID">
@@ -153,7 +150,6 @@
         </createIndex>
     </changeSet>
 
-    <!--Create table financial_goal-->
     <changeSet id="6" author="i.lukyanov">
         <createTable tableName="financial_goal" remarks="Таблица долгосрочных финансовых целей" ifNotExists="true">
             <column name="financial_goal_id" type="UUID">
@@ -187,7 +183,6 @@
         </createIndex>
     </changeSet>
 
-    <!--Create table family-->
     <changeSet id="7" author="i.lukyanov">
         <createTable tableName="family" remarks="Таблица семейных групп" ifNotExists="true">
             <column name="family_id" type="UUID">
@@ -211,7 +206,6 @@
         </createIndex>
     </changeSet>
 
-    <!--Create table family_person(@ManyToMany)-->
     <changeSet id="8" author="i.lukyanov">
         <createTable tableName="family_person" remarks="Связанная таблица семейных групп и пользователей"
                      ifNotExists="true">

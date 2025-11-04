@@ -8,144 +8,262 @@
 
     <changeSet id="insert-persons" author="i.lukyanov">
         <insert tableName="person">
-            <column name="person_id" value="fde5b577-4849-4e9a-8606-2bb125e0c310"/>
-            <column name="user_name" value="alexander"/>
-            <column name="password" value="{bcrypt}$2a$10$n0Sy0oQpiZIvrXoiA/ihGuLcDCMcieyl//J5Ewr9BK0gJfhpFIhKC"/>
-            <column name="first_name" value="ALEXANDER"/>
-            <column name="last_name" value="ALEXANDROV"/>
-            <column name="email" value="a_alexandrov@tut.by"/>
-            <column name="create_date" valueDate="2025-07-20T00:00:00"/>
-        </insert>
-        <insert tableName="person">
-            <column name="person_id" value="71409194-144c-4041-9e6a-7f29833d4028"/>
-            <column name="user_name" value="denis"/>
-            <column name="password" value="{bcrypt}$2a$10$WSuaeZKMgz0CAfduGJiqdOpq.O0t/MNoUXrbEqyBo8ngdW/7uuRGG"/>
-            <column name="first_name" value="DENIS"/>
-            <column name="last_name" value="DENISOV"/>
-            <column name="email" value="d_denisov@tut.by"/>
-            <column name="create_date" valueDate="2025-07-20T00:00:00"/>
-        </insert>
-        <insert tableName="person">
-            <column name="person_id" value="6440886b-173d-43cf-b9b3-3ccb96640af5"/>
-            <column name="user_name" value="ivan"/>
-            <column name="password" value="{bcrypt}$2a$10$KnWkkS5R3ovdf2K2np7i.OhAtHDGiyjE2xlU6iHknDiGgQSP2vwB2"/>
-            <column name="first_name" value="IVAN"/>
-            <column name="last_name" value="IVANOV"/>
-            <column name="email" value="i_ivanov@tut.by"/>
-            <column name="create_date" valueDate="2025-07-20T00:00:00"/>
-        </insert>
-        <insert tableName="person">
-            <column name="person_id" value="fe304347-37ab-45b5-b36d-ea762cb47555"/>
-            <column name="user_name" value="qwerty"/>
-            <column name="password" value="{bcrypt}$2a$10$T/RJPyqMiIZNPDBadZjsZeDnCM28pdAjVA/ArFYDy1U5.JBl7hiUm"/>
-            <column name="first_name" value="QWERTY"/>
-            <column name="last_name" value="QWERTY"/>
-            <column name="email" value="qwerty@tut.by"/>
-            <column name="create_date" valueDate="2025-07-20T22:30:29"/>
-        </insert>
-        <insert tableName="person">
-            <column name="person_id" value="56a87587-ca86-4b26-9ee1-962c5a822a3f"/>
-            <column name="user_name" value="aleksey"/>
-            <column name="password" value="{bcrypt}$2a$10$7d/cZGLOt0Xc/rtJ8F2cs.iQXAHvAAI0M.1iQyQaaOnXp5A/zb5gm"/>
-            <column name="first_name" value="ALEKSEY"/>
-            <column name="last_name" value="ALEKSEEV"/>
-            <column name="email" value="a_alekseev@tut.by"/>
-            <column name="create_date" valueDate="2025-08-05T01:08:48"/>
-        </insert>
-        <insert tableName="person">
             <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
             <column name="user_name" value="admin"/>
             <column name="password" value="{bcrypt}$2a$10$6AEKkKreMTo8nf53BcVUzOGzUrHm.Z1IQa6RRAZ0c8T6JHVLEFM/O"/>
-            <column name="first_name" value="ILIYA"/>
-            <column name="last_name" value="LUKYANOV"/>
+            <column name="first_name" value="Iliya"/>
+            <column name="last_name" value="Lukyanov"/>
             <column name="email" value="smallit88@gmail.com"/>
             <column name="create_date" valueDate="2025-07-20T00:00:00"/>
+        </insert>
+        <insert tableName="person">
+            <column name="person_id" value="22222222-2222-2222-2222-222222222222"/>
+            <column name="user_name" value="svetlana"/>
+            <column name="password" value="{bcrypt}$2a$10$6AEKkKreMTo8nf33BcVUzOGzUrHm.Z1IQa6RRAZ0c8T6JHVLEFM/O"/>
+            <column name="first_name" value="Svetlana"/>
+            <column name="last_name" value="Petrova"/>
+            <column name="email" value="svetlana@example.com"/>
+            <column name="create_date" valueDate="2025-10-01T00:00:00"/>
+        </insert>
+        <insert tableName="person">
+            <column name="person_id" value="33333333-3333-3333-3333-333333333333"/>
+            <column name="user_name" value="oleg"/>
+            <column name="password" value="{bcrypt}$2a$10$6AEYkKreMTo8nf53BcVUzOGzUrHm.Z1IQa6RRAZ0c8T6JHVLEFM/O"/>
+            <column name="first_name" value="Oleg"/>
+            <column name="last_name" value="Ivanov"/>
+            <column name="email" value="oleg@example.com"/>
+            <column name="create_date" valueDate="2025-10-01T00:00:00"/>
+        </insert>
+        <insert tableName="person">
+            <column name="person_id" value="44444444-4444-4444-4444-444444444444"/>
+            <column name="user_name" value="olga"/>
+            <column name="password" value="{bcrypt}$2a$10$6AEKkKreMTo8nf53BcVUzOIzUrHm.Z1IQa6RRAZ0c8T6JHVLEFM/O"/>
+            <column name="first_name" value="Olga"/>
+            <column name="last_name" value="Smirnova"/>
+            <column name="email" value="olga@example.com"/>
+            <column name="create_date" valueDate="2025-10-01T00:00:00"/>
+        </insert>
+        <insert tableName="person">
+            <column name="person_id" value="55555555-5555-5555-5555-555555555555"/>
+            <column name="user_name" value="vlad"/>
+            <column name="password" value="{bcrypt}$2a$10$6AEKkKrcMTo8nf53BcVUzLGzUrHm.Z1IQa6RRAZ0c8T6JHVLEFM/O"/>
+            <column name="first_name" value="Vlad"/>
+            <column name="last_name" value="Kuznetsov"/>
+            <column name="email" value="vlad@example.com"/>
+            <column name="create_date" valueDate="2025-10-01T00:00:00"/>
         </insert>
     </changeSet>
 
     <changeSet id="insert-categories" author="i.lukyanov">
         <insert tableName="category">
-            <column name="category_id" value="98eeb000-7c99-419f-bdb4-5f5aa1cc741a"/>
-            <column name="category_name" value="продукты"/>
-            <column name="type" value="EXPENSE"/>
-            <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
-        </insert>
-        <insert tableName="category">
-            <column name="category_id" value="1c9a1550-7378-4195-b323-35884abad97b"/>
+            <column name="category_id" value="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"/>
             <column name="category_name" value="Зарплата"/>
             <column name="type" value="INCOME"/>
             <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
         </insert>
         <insert tableName="category">
-            <column name="category_id" value="5f57ca11-6914-4efe-9a2f-a28de3352af7"/>
-            <column name="category_name" value="Допки"/>
+            <column name="category_id" value="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"/>
+            <column name="category_name" value="Продукты"/>
+            <column name="type" value="EXPENSE"/>
+            <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
+        </insert>
+        <insert tableName="category">
+            <column name="category_id" value="cccccccc-cccc-cccc-cccc-cccccccccccc"/>
+            <column name="category_name" value="Транспорт"/>
+            <column name="type" value="EXPENSE"/>
+            <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
+        </insert>
+        <insert tableName="category">
+            <column name="category_id" value="dddddddd-dddd-dddd-dddd-dddddddddddd"/>
+            <column name="category_name" value="Бонус"/>
             <column name="type" value="INCOME"/>
-            <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
+            <column name="person_id" value="22222222-2222-2222-2222-222222222222"/>
         </insert>
         <insert tableName="category">
-            <column name="category_id" value="d21a3094-3d63-4256-983a-da9354b10c7a"/>
-            <column name="category_name" value="развлечения"/>
+            <column name="category_id" value="eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"/>
+            <column name="category_name" value="Развлечения"/>
             <column name="type" value="EXPENSE"/>
-            <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
-        </insert>
-        <insert tableName="category">
-            <column name="category_id" value="15ab85c8-02ca-41ed-afe2-72ffb80bbaa7"/>
-            <column name="category_name" value="фрукты"/>
-            <column name="type" value="EXPENSE"/>
-            <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
+            <column name="person_id" value="22222222-2222-2222-2222-222222222222"/>
         </insert>
     </changeSet>
 
     <changeSet id="insert-transactions" author="i.lukyanov">
         <insert tableName="transaction">
-            <column name="transaction_id" value="55d885cb-0ff3-43d8-ad79-c318f60957ea"/>
-            <column name="transaction_name" value="помидоры"/>
-            <column name="type" value="EXPENSE"/>
-            <column name="category_id" value="98eeb000-7c99-419f-bdb4-5f5aa1cc741a"/>
-            <column name="amount" valueNumeric="1.50"/>
+            <column name="transaction_id" value="11111111-aaaa-1111-aaaa-111111111111"/>
+            <column name="transaction_name" value="Зарплата январь"/>
+            <column name="type" value="INCOME"/>
+            <column name="category_id" value="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"/>
+            <column name="amount" valueNumeric="2500.00"/>
             <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
-            <column name="transaction_date" valueDate="2025-09-09"/>
-            <column name="create_date" valueDate="2025-09-09T00:00:00"/>
+            <column name="transaction_date" valueDate="2025-01-31"/>
         </insert>
         <insert tableName="transaction">
-            <column name="transaction_id" value="c9f827a9-39e8-426d-bea5-213a7092c8c6"/>
-            <column name="transaction_name" value="стошка"/>
-            <column name="type" value="INCOME"/>
-            <column name="category_id" value="5f57ca11-6914-4efe-9a2f-a28de3352af7"/>
-            <column name="amount" valueNumeric="400.00"/>
+            <column name="transaction_id" value="22222222-bbbb-2222-bbbb-222222222222"/>
+            <column name="transaction_name" value="Покупка продуктов"/>
+            <column name="type" value="EXPENSE"/>
+            <column name="category_id" value="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"/>
+            <column name="amount" valueNumeric="150.50"/>
             <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
-            <column name="transaction_date" valueDate="2025-08-25"/>
-            <column name="create_date" valueDate="2025-08-30T00:00:00"/>
+            <column name="transaction_date" valueDate="2025-01-15"/>
+        </insert>
+        <insert tableName="transaction">
+            <column name="transaction_id" value="33333333-cccc-3333-cccc-333333333333"/>
+            <column name="transaction_name" value="Билет на автобус"/>
+            <column name="type" value="EXPENSE"/>
+            <column name="category_id" value="cccccccc-cccc-cccc-cccc-cccccccccccc"/>
+            <column name="amount" valueNumeric="20.00"/>
+            <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
+            <column name="transaction_date" valueDate="2025-01-16"/>
+        </insert>
+        <insert tableName="transaction">
+            <column name="transaction_id" value="44444444-dddd-4444-dddd-444444444444"/>
+            <column name="transaction_name" value="Концерт"/>
+            <column name="type" value="EXPENSE"/>
+            <column name="category_id" value="eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"/>
+            <column name="amount" valueNumeric="75.00"/>
+            <column name="person_id" value="22222222-2222-2222-2222-222222222222"/>
+            <column name="transaction_date" valueDate="2025-01-20"/>
+        </insert>
+        <insert tableName="transaction">
+            <column name="transaction_id" value="55555555-eeee-5555-eeee-555555555555"/>
+            <column name="transaction_name" value="Бонус февраль"/>
+            <column name="type" value="INCOME"/>
+            <column name="category_id" value="dddddddd-dddd-dddd-dddd-dddddddddddd"/>
+            <column name="amount" valueNumeric="500.00"/>
+            <column name="person_id" value="22222222-2222-2222-2222-222222222222"/>
+            <column name="transaction_date" valueDate="2025-02-28"/>
         </insert>
     </changeSet>
 
     <changeSet id="insert-budgets" author="i.lukyanov">
         <insert tableName="budget">
-            <column name="budget_id" value="cf61ca83-06a3-4d09-9fcc-f0e33ef08963"/>
-            <column name="budget_name" value="еда"/>
-            <column name="category_id" value="98eeb000-7c99-419f-bdb4-5f5aa1cc741a"/>
-            <column name="budget_limit" valueNumeric="350.00"/>
-            <column name="period" valueDate="2025-09-30"/>
+            <column name="budget_id" value="11111111-1111-aaaa-1111-111111111111"/>
+            <column name="budget_name" value="Бюджет на продукты"/>
+            <column name="category_id" value="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"/>
+            <column name="budget_limit" valueNumeric="300.00"/>
+            <column name="period" valueDate="2025-01-31"/>
             <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
+        </insert>
+        <insert tableName="budget">
+            <column name="budget_id" value="22222222-2222-bbbb-2222-222222222222"/>
+            <column name="budget_name" value="Транспортный бюджет"/>
+            <column name="category_id" value="cccccccc-cccc-cccc-cccc-cccccccccccc"/>
+            <column name="budget_limit" valueNumeric="50.00"/>
+            <column name="period" valueDate="2025-01-31"/>
+            <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
+        </insert>
+        <insert tableName="budget">
+            <column name="budget_id" value="33333333-3333-cccc-3333-333333333333"/>
+            <column name="budget_name" value="Бюджет на развлечения"/>
+            <column name="category_id" value="eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"/>
+            <column name="budget_limit" valueNumeric="100.00"/>
+            <column name="period" valueDate="2025-01-31"/>
+            <column name="person_id" value="22222222-2222-2222-2222-222222222222"/>
+        </insert>
+        <insert tableName="budget">
+            <column name="budget_id" value="44444444-4444-dddd-4444-444444444444"/>
+            <column name="budget_name" value="Бюджет на коммунальные услуги"/>
+            <column name="category_id" value="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"/>
+            <column name="budget_limit" valueNumeric="200.00"/>
+            <column name="period" valueDate="2025-01-31"/>
+            <column name="person_id" value="44444444-4444-4444-4444-444444444444"/>
+        </insert>
+        <insert tableName="budget">
+            <column name="budget_id" value="55555555-5555-eeee-5555-555555555555"/>
+            <column name="budget_name" value="Продуктовый бюджет"/>
+            <column name="category_id" value="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"/>
+            <column name="budget_limit" valueNumeric="250.00"/>
+            <column name="period" valueDate="2025-01-31"/>
+            <column name="person_id" value="55555555-5555-5555-5555-555555555555"/>
         </insert>
     </changeSet>
 
     <changeSet id="insert-financial-goals" author="i.lukyanov">
         <insert tableName="financial_goal">
-            <column name="financial_goal_id" value="3ca3caef-e545-407c-a79c-2e126011b3c2"/>
-            <column name="financial_goal_name" value="на квартиру"/>
+            <column name="financial_goal_id" value="11111111-1111-1111-aaaa-111111111111"/>
+            <column name="financial_goal_name" value="Квартира"/>
             <column name="target_amount" valueNumeric="100000.00"/>
             <column name="end_date" valueDate="2027-02-01"/>
             <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
-            <column name="create_date" valueDate="2025-09-10T16:01:25.706721"/>
+        </insert>
+        <insert tableName="financial_goal">
+            <column name="financial_goal_id" value="22222222-2222-2222-bbbb-222222222222"/>
+            <column name="financial_goal_name" value="Путешествие"/>
+            <column name="target_amount" valueNumeric="5000.00"/>
+            <column name="end_date" valueDate="2025-12-31"/>
+            <column name="person_id" value="22222222-2222-2222-2222-222222222222"/>
+        </insert>
+        <insert tableName="financial_goal">
+            <column name="financial_goal_id" value="33333333-3333-3333-cccc-333333333333"/>
+            <column name="financial_goal_name" value="Ноутбук"/>
+            <column name="target_amount" valueNumeric="2000.00"/>
+            <column name="end_date" valueDate="2025-11-30"/>
+            <column name="person_id" value="33333333-3333-3333-3333-333333333333"/>
+        </insert>
+        <insert tableName="financial_goal">
+            <column name="financial_goal_id" value="44444444-4444-4444-dddd-444444444444"/>
+            <column name="financial_goal_name" value="Ремонт дома"/>
+            <column name="target_amount" valueNumeric="10000.00"/>
+            <column name="end_date" valueDate="2026-03-31"/>
+            <column name="person_id" value="44444444-4444-4444-4444-444444444444"/>
+        </insert>
+        <insert tableName="financial_goal">
+            <column name="financial_goal_id" value="55555555-5555-5555-eeee-555555555555"/>
+            <column name="financial_goal_name" value="Инвестиции"/>
+            <column name="target_amount" valueNumeric="5000.00"/>
+            <column name="end_date" valueDate="2026-12-31"/>
+            <column name="person_id" value="55555555-5555-5555-5555-555555555555"/>
         </insert>
     </changeSet>
 
     <changeSet id="insert-families" author="i.lukyanov">
         <insert tableName="family">
-            <column name="family_id" value="294ab7db-9e40-4898-9f93-d9d04f5c45bd"/>
-            <column name="family_name" value="ЛУКЬЯНОВ"/>
+            <column name="family_id" value="11111111-1111-1111-aaaa-111111111111"/>
+            <column name="family_name" value="Семья Лукьяновых"/>
             <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
+        </insert>
+        <insert tableName="family">
+            <column name="family_id" value="22222222-2222-2222-bbbb-222222222222"/>
+            <column name="family_name" value="Семья Петровых"/>
+            <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
+        </insert>
+        <insert tableName="family">
+            <column name="family_id" value="33333333-3333-3333-cccc-333333333333"/>
+            <column name="family_name" value="Семья Ивановых"/>
+            <column name="person_id" value="33333333-3333-3333-3333-333333333333"/>
+        </insert>
+        <insert tableName="family">
+            <column name="family_id" value="44444444-4444-4444-dddd-444444444444"/>
+            <column name="family_name" value="Семья Смирновых"/>
+            <column name="person_id" value="44444444-4444-4444-4444-444444444444"/>
+        </insert>
+        <insert tableName="family">
+            <column name="family_id" value="55555555-5555-5555-eeee-555555555555"/>
+            <column name="family_name" value="Семья Кузнецовых"/>
+            <column name="person_id" value="55555555-5555-5555-5555-555555555555"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="insert-families-persons" author="i.lukyanov">
+        <insert tableName="family_person">
+            <column name="family_id" value="11111111-1111-1111-aaaa-111111111111"/>
+            <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
+        </insert>
+        <insert tableName="family_person">
+            <column name="family_id" value="22222222-2222-2222-bbbb-222222222222"/>
+            <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
+        </insert>
+        <insert tableName="family_person">
+            <column name="family_id" value="33333333-3333-3333-cccc-333333333333"/>
+            <column name="person_id" value="a251f7cf-3ba0-4e7c-baa9-d8e8414e782c"/>
+        </insert>
+        <insert tableName="family_person">
+            <column name="family_id" value="44444444-4444-4444-dddd-444444444444"/>
+            <column name="person_id" value="44444444-4444-4444-4444-444444444444"/>
+        </insert>
+        <insert tableName="family_person">
+            <column name="family_id" value="55555555-5555-5555-eeee-555555555555"/>
+            <column name="person_id" value="55555555-5555-5555-5555-555555555555"/>
         </insert>
     </changeSet>
 </databaseChangeLog>

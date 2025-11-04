@@ -63,6 +63,7 @@ public class PersonServiceImpl implements PersonService {
 		return personRepository.findByEmail(email)
 							   .orElseThrow(() -> new EntityNotFoundException(
 									   String.format(NOT_FOUND_PERSON_EMAIL_MESSAGE, email)));
+
 	}
 
 	@Transactional
@@ -101,6 +102,7 @@ public class PersonServiceImpl implements PersonService {
 	@Override
 	public void delete() {
 		var personToDelete = findById();
+		log.info("Удаление текущего пользователя с ID: '{}'", personToDelete.getPersonId());
 		personRepository.deleteById(personToDelete.getPersonId());
 	}
 }
