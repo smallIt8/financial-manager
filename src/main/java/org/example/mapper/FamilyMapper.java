@@ -1,49 +1,34 @@
 package org.example.mapper;
 
-import lombok.RequiredArgsConstructor;
-import org.example.dto.FamilyDto;
-import org.example.model.Family;
-import org.springframework.stereotype.Component;
+import org.example.model.dto.FamilyDto;
+import org.example.model.entity.Family;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 
 import java.util.List;
 
-@RequiredArgsConstructor
-@Component
-public class FamilyMapper {
+@Mapper(componentModel = "spring", uses = {PersonMapper.class})
+public interface FamilyMapper {
 
-	private final PersonMapper personMapper;
+	List<FamilyDto> mapEntityToDtoList(List<Family> families);
 
-	public List<FamilyDto> mapModelToDtoList(List<Family> families) {
-		return families.stream()
-				.map(this::mapModelToDto)
-				.toList();
-	}
+	@Mapping(source = "creator", target = "creatorDto")
+	@Mapping(source = "members", target = "membersDto")
+	FamilyDto mapEntityToDto(Family family);
 
-	public FamilyDto mapModelToDto(Family family) {
-		return FamilyDto.builder()
-				.familyId(family.getFamilyId())
-				.familyName(family.getFamilyName())
-				.creatorDto(personMapper.mapModelToDtoLight(family.getCreator()))
-				.build();
-	}
+	@Named("mapEntityToDtoLight")
+	@Mapping(source = "creator", target = "creatorDto", qualifiedByName = "mapEntityToDtoLight")
+	@Mapping(target = "membersDto", ignore = true)
+	FamilyDto mapEntityToDtoLight(Family family);
 
-	public List<Family> mapDtoToModelList(List<FamilyDto> familiesDto) {
-		return familiesDto.stream()
-				.map(this::mapDtoToModel)
-				.toList();
-	}
+	@Mapping(source = "creatorDto", target = "creator")
+	@Mapping(source = "membersDto", target = "members")
+	Family mapDtoToEntity(FamilyDto familyDto);
 
-	public Family mapDtoToModel(FamilyDto familyDto) {
-		return Family.builder()
-				.familyId(familyDto.getFamilyId())
-				.familyName(familyDto.getFamilyName())
-				.creator(personMapper.mapDtoToModelLight(familyDto.getCreatorDto()))
-				.build();
-	}
-
-	public Family mapDtoToModelLight(FamilyDto familyDto) {
-		return Family.builder()
-				.familyId(familyDto.getFamilyId())
-				.build();
-	}
+	@Named("mapDtoToEntityLight")
+	@Mapping(target = "creator", ignore = true)
+	@Mapping(target = "members", ignore = true)
+	@Mapping(target = "familyName", ignore = true)
+	Family mapDtoToEntityLight(FamilyDto familyDto);
 }

@@ -1,0 +1,25 @@
+package org.example.security.model.dto;
+
+import org.example.model.dto.PersonDto;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.Collection;
+import java.util.List;
+
+public record PersonLoginDto(PersonDto personDto) implements UserDetails {
+	@Override
+	public Collection<? extends GrantedAuthority> getAuthorities() {
+		return List.of();
+	}
+
+	@Override
+	public String getUsername() {
+		return personDto.getUserName();
+	}
+
+	@Override
+	public String getPassword() {
+		return personDto.getPassword();
+	}
+}

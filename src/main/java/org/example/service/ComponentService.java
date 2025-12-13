@@ -3,15 +3,15 @@ package org.example.service;
 import java.util.List;
 import java.util.Optional;
 
-public interface ComponentService<D, E, P, ID> {
+public interface ComponentService<D, E, ID> {
 
-	void save(D entityDto);
+	D save(D entityDto);
 
-	Optional<E> findById(ID entityId, ID currentPersonId);
+	E findById(ID entityId);
 
-	List<D> findAll(P currentPersonDto);
+	List<D> findAll();
 
-	Optional<D> update(D entityDto, P currentPersonDto);
+	Optional<D> update(D entityDto);
 
-	void delete(D entityDto, P currentPersonDto);
+	void delete(D entityDto);
 }

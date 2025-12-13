@@ -1,52 +1,34 @@
 package org.example.mapper;
 
-import lombok.RequiredArgsConstructor;
-import org.example.dto.TransactionDto;
-import org.example.model.Transaction;
-import org.springframework.stereotype.Component;
+import org.example.model.dto.TransactionDto;
+import org.example.model.entity.Transaction;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 
 import java.util.List;
 
-@RequiredArgsConstructor
-@Component
-public class TransactionMapper {
+@Mapper(componentModel = "spring", uses = {CategoryMapper.class, PersonMapper.class})
+public interface TransactionMapper {
 
-	private final CategoryMapper categoryMapper;
-	private final PersonMapper personMapper;
+	List<TransactionDto> mapEntityToDtoList(List<Transaction> transactions);
 
-	public List<TransactionDto> mapModelToDtoList(List<Transaction> transactions) {
-		return transactions.stream()
-				.map(this::mapModelToDto)
-				.toList();
-	}
+	@Mapping(source = "category", target = "categoryDto", qualifiedByName = "mapEntityToDtoLight")
+	@Mapping(source = "creator", target = "creatorDto", qualifiedByName = "mapEntityToDtoLight")
+	TransactionDto mapEntityToDto(Transaction transaction);
 
-	public TransactionDto mapModelToDto(Transaction transaction) {
-		return TransactionDto.builder()
-				.transactionId(transaction.getTransactionId())
-				.transactionName(transaction.getTransactionName())
-				.type(transaction.getType())
-				.categoryDto(categoryMapper.mapModelToDtoLight(transaction.getCategory()))
-				.amount(transaction.getAmount())
-				.creatorDto(personMapper.mapModelToDtoLight(transaction.getCreator()))
-				.transactionDate(transaction.getTransactionDate())
-				.build();
-	}
+	@Mapping(source = "categoryDto", target = "category", qualifiedByName = "mapDtoToEntityLight")
+	@Mapping(source = "creatorDto", target = "creator", qualifiedByName = "mapDtoToEntityLight")
+	@Mapping(target = "createDate", ignore = true)
+	Transaction mapDtoToEntity(TransactionDto transactionDto);
 
-	public Transaction mapDtoToModel(TransactionDto transactionDto) {
-		return Transaction.builder()
-				.transactionId(transactionDto.getTransactionId())
-				.transactionName(transactionDto.getTransactionName())
-				.type(transactionDto.getType())
-				.category(categoryMapper.mapDtoToModelLight(transactionDto.getCategoryDto()))
-				.amount(transactionDto.getAmount())
-				.creator(personMapper.mapDtoToModelLight(transactionDto.getCreatorDto()))
-				.transactionDate(transactionDto.getTransactionDate())
-				.build();
-	}
-
-	public Transaction mapDtoToModelLight(TransactionDto transactionDto) {
-		return Transaction.builder()
-				.transactionId(transactionDto.getTransactionId())
-				.build();
-	}
+	@Named("mapDtoToEntityLight")
+	@Mapping(target = "transactionName", ignore = true)
+	@Mapping(target = "type", ignore = true)
+	@Mapping(target = "category", ignore = true)
+	@Mapping(target = "amount", ignore = true)
+	@Mapping(target = "creator", ignore = true)
+	@Mapping(target = "transactionDate", ignore = true)
+	@Mapping(target = "createDate", ignore = true)
+	Transaction mapDtoToEntityLight(TransactionDto transactionDto);
 }

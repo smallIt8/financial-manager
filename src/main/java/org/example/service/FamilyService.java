@@ -1,17 +1,23 @@
 package org.example.service;
 
-import org.example.dto.FamilyDto;
-import org.example.dto.PersonDto;
-import org.example.model.Family;
+import org.example.model.dto.FamilyDto;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Family;
 
 import java.util.List;
 import java.util.UUID;
 
-public interface FamilyService extends ComponentService<FamilyDto, Family, PersonDto, UUID> {
+public interface FamilyService extends ComponentService<FamilyDto, Family, UUID> {
 
-	List<FamilyDto> findAllByCreatorFamily(PersonDto currentPersonDto);
+	Family findByIdWithoutCheckingOwner(UUID familyId);
 
-	boolean addMember(String email, PersonDto currentPersonDto);
+	List<FamilyDto> findAllFamiliesByJoinedMember();
 
-	boolean exitFamily(PersonDto currentPersonDto);
+	List<PersonDto> findAllMembersExceptCurrent(UUID familyId);
+
+	void  addMember(String email, FamilyDto familyDto);
+
+	void  removeMember(UUID membersId, UUID familyId);
+
+	void exitFamily(FamilyDto familyDto);
 }

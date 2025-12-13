@@ -1,22 +1,21 @@
 package org.example.service;
 
-import org.example.dto.PersonDto;
-import org.example.model.Person;
+import org.example.model.dto.PersonDto;
+import org.example.model.entity.Person;
 
 import java.util.Optional;
-import java.util.UUID;
 
 public interface PersonService {
 
-	Optional<PersonDto> getPersonByUserName(PersonDto personDto);
-
-	void save(PersonDto personDto);
+	PersonDto save(PersonDto personDto);
 
 	Optional<PersonDto> update(PersonDto currentPersonDto);
 
-	Optional<Person> findById(UUID currentPerson);
+	Person findById();
+
+	Person findByEmail(String email);
 
 	Optional<PersonDto> updatePassword(PersonDto currentPersonDto);
 
-	void delete(PersonDto currentPersonDto);
+	void delete();
 }

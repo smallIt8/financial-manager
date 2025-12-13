@@ -1,4 +1,16 @@
+server:
+  port: 8080
+
+jwt:
+  secret: GLd-JD2-17-25_Aleksandr_Moskalchuk
+  expiration: 172800000
+
 spring:
+  application:
+    name: Financial Manager
+    version: 1.0.0
+    developer: "Iliya Lukyanov"
+    description: "MVC/REST API для учета семейного бюджета"
   datasource:
     url: jdbc:postgresql://localhost:5432/financial_manager
     username: postgres
@@ -19,12 +31,7 @@ spring:
   liquibase:
     change-log: db/db.changelog-master.xml
   profiles:
-    active: application
-
-server:
-  port: 8080
-  servlet:
-    context-path: /financial-manager
+    active: dev-mvc
 
 springdoc:
   swagger-ui:
@@ -34,7 +41,7 @@ logging:
   level:
     root: info
     org:
-      hibernate:
+      hibernate: info
       tool:
         schema: debug
       springframework:

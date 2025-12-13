@@ -1,50 +1,31 @@
 package org.example.mapper;
 
-import lombok.RequiredArgsConstructor;
-import org.example.dto.BudgetDto;
-import org.example.model.Budget;
-import org.springframework.stereotype.Component;
+import org.example.model.dto.BudgetDto;
+import org.example.model.entity.Budget;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 
 import java.util.List;
 
-@RequiredArgsConstructor
-@Component
-public class BudgetMapper {
+@Mapper(componentModel = "spring", uses = {CategoryMapper.class, PersonMapper.class})
+public interface BudgetMapper {
 
-	private final CategoryMapper categoryMapper;
-	private final PersonMapper personMapper;
+	List<BudgetDto> mapEntityToDtoList(List<Budget> budgets);
 
-	public List<BudgetDto> mapModelToDtoList(List<Budget> budgets) {
-		return budgets.stream()
-				.map(this::mapModelToDto)
-				.toList();
-	}
+	@Mapping(source = "category", target = "categoryDto", qualifiedByName = "mapEntityToDtoLight")
+	@Mapping(source = "creator", target = "creatorDto", qualifiedByName = "mapEntityToDtoLight")
+	BudgetDto mapEntityToDto(Budget budget);
 
-	public BudgetDto mapModelToDto(Budget budget) {
-		return BudgetDto.builder()
-				.budgetId(budget.getBudgetId())
-				.budgetName(budget.getBudgetName())
-				.categoryDto(categoryMapper.mapModelToDtoLight(budget.getCategory()))
-				.limit(budget.getLimit())
-				.period(budget.getPeriod())
-				.creatorDto(personMapper.mapModelToDtoLight(budget.getCreator()))
-				.build();
-	}
+	@Mapping(source = "categoryDto", target = "category", qualifiedByName = "mapDtoToEntityLight")
+	@Mapping(source = "creatorDto", target = "creator", qualifiedByName = "mapDtoToEntityLight")
+	Budget mapDtoToEntity(BudgetDto budgetDto);
 
-	public Budget mapDtoToModel(BudgetDto budgetDto) {
-		return Budget.builder()
-				.budgetId(budgetDto.getBudgetId())
-				.budgetName(budgetDto.getBudgetName())
-				.category(categoryMapper.mapDtoToModelLight(budgetDto.getCategoryDto()))
-				.limit(budgetDto.getLimit())
-				.period(budgetDto.getPeriod())
-				.creator(personMapper.mapDtoToModelLight(budgetDto.getCreatorDto()))
-				.build();
-	}
-
-	public Budget mapDtoToModelLight(BudgetDto budgetDto) {
-		return Budget.builder()
-				.budgetId(budgetDto.getBudgetId())
-				.build();
-	}
+	@Named("mapDtoToEntityLight")
+	@Mapping(target = "budgetName", ignore = true)
+	@Mapping(target = "category", ignore = true)
+	@Mapping(target = "limit", ignore = true)
+	@Mapping(target = "period", ignore = true)
+	@Mapping(target = "creator", ignore = true)
+	Budget mapDtoToEntityLight(BudgetDto budgetDto);
 }

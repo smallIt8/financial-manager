@@ -8,33 +8,26 @@
     <body>
         <div style="text-align: left;">
             <h1 style="text-align: center;">Создание новой семейной группы:</h1>
-            <div>
-                <c:if test="${action == 'add'}">
-                    <form action="${pageContext.request.contextPath}/family" method="post">
-                        <input type="hidden" name="action" value="add-family"/>
-                        <c:if test="${not empty backTo}">
-                            <input type="hidden" name="backTo" value="${backTo}"/>
-                        </c:if>
-                        <div>
-                            <label for="name">Имя семейной группы:
-                                <input type="text" name="name" id="name" value="${family.familyName}" required/>
-                            </label>
-                            <c:if test="${not empty warn['familyName']}">
-                                <c:forEach var="message" items="${warn['familyName']}">
-                                    <span style="color: red;">${message}</span><br/>
-                                </c:forEach>
-                            </c:if>
-                        </div>
-                        <br/>
-                        <button type="submit">Создать</button>
-                    </form>
-                    <br/>
-                    <br/>
-                    <form action="${pageContext.request.contextPath}/family" method="get">
-                        <button type="submit">Отмена</button>
-                    </form>
-                </c:if>
-            </div>
+            <form action="${pageContext.request.contextPath}/api/V1/families/add" method="post">
+                <input type="hidden" name="creatorDto.personId" value="${currentPersonDto.personId}"/>
+                <div>
+                    <label>Имя семейной группы:
+                        <input type="text" name="familyName" value="${family.familyName}" required/>
+                    </label>
+                    <c:if test="${not empty warns['familyName']}">
+                        <c:forEach var="message" items="${warns['familyName']}">
+                            <span style="color: red;">${message}</span><br/>
+                        </c:forEach>
+                    </c:if>
+                </div>
+                <br/>
+                <button type="submit">Создать</button>
+            </form>
+            <br/>
+            <br/>
+            <form action="${pageContext.request.contextPath}/api/V1/families" method="get">
+                <button type="submit">Отмена</button>
+            </form>
         </div>
     </body>
 </html>

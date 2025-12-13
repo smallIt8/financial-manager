@@ -1,0 +1,9 @@
+${AnsiColor.GREEN},--.          ,--.                                ,--.  ,--.                ,--------.              ,--.
+${AnsiColor.GREEN}|  |,--,--, ,-'  '-. ,---.  ,---. ,--.--.,--,--.,-'  '-.`--' ,---. ,--,--,  '--.  .--',---.  ,---.,-'  '-.
+${AnsiColor.GREEN}|  ||      \'-.  .-'| .-. :| .-. ||  .--' ,-.  |'-.  .-',--.| .-. ||      \    |  |  | .-. :(  .-''-.  .-'
+${AnsiColor.GREEN}|  ||  ||  |  |  |  \   --.' '-' '|  |  \ '-'  |  |  |  |  |' '-' '|  ||  |    |  |  \   --..-'  `) |  |
+${AnsiColor.GREEN}`--'`--''--'  `--'   `----'.`-  / `--'   `--`--'  `--'  `--' `---' `--''--'    `--'   `----'`----'  `--'${AnsiColor.DEFAULT}
+Тип базы данных: ${AnsiColor.GREEN}${test.db.type}${AnsiColor.DEFAULT}
+Покрываемый класс: ${AnsiColor.GREEN}${test.covered.class}${AnsiColor.DEFAULT}
+Разработчик: ${AnsiColor.GREEN}${spring.application.developer}${AnsiColor.DEFAULT}
+Powered by Spring Boot ${AnsiColor.BLUE}${spring-boot.version}${AnsiColor.DEFAULT}
